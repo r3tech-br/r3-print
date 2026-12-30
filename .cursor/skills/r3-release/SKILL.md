@@ -25,18 +25,18 @@ Ferramenta: `./tools/release/r3-release` ([README](../../../tools/release/README
 ## Pré-voo
 
 1. `project_id=r3-print` — mem-local proibição em release.
-2. Diff pronto em `main`; prova: `./build.sh all` ou último CI verde.
+2. Diff pronto em `main`; prova: `./build.sh` ou último CI verde.
 3. `gh auth status` e remoto `origin` correto.
 
 ## Fluxo (agente)
 
 1. **Plano:** `./tools/release/r3-release plan` (ou `plan --bump minor`).
-2. **Preparar:** `./tools/release/r3-release prepare` — cria `Desenvolvimento/ATUALIZACOES/A.B.C.md` e atualiza `internal/version/version.go`, manifest, `README.md`, `AGENTS.md`.
+2. **Preparar:** `./tools/release/r3-release prepare` — cria changelog e atualiza `R3PrintAgent.csproj`, `README.md`, `AGENTS.md`.
 3. **Editar changelog** — remover placeholders; listar mudanças reais.
 4. **Build local (opcional):** `./tools/release/r3-release build`.
 5. **Publicar:** `./tools/release/r3-release ship -m "Release A.B.C."`  
    Ou: `./tools/release/r3-release all`.
-6. **Confirmar:** release GitHub com `R3PrintAgent.exe`, `r3printagent`, `SHA256SUMS.txt`.
+6. **Confirmar:** release GitHub com `R3PrintAgent.exe` e `SHA256SUMS.txt`.
 
 ## Subcomandos
 

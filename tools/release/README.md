@@ -14,7 +14,7 @@ Orquestra publicação do agente conforme `.cursor/rules/deploy-release.mdc`.
 | --- | --- |
 | `./tools/release/r3-release plan` | Versão no código, tags, release GitHub, próximo semver |
 | `./tools/release/r3-release prepare` | Bump (default patch), metadados, changelog modelo |
-| `./tools/release/r3-release build` | `./build.sh all` → `artifacts/` |
+| `./tools/release/r3-release build` | `./build.sh` → `artifacts/R3PrintAgent-csharp-2.0.exe` |
 | `./tools/release/r3-release ship` | commit, tag `v*`, push, watch CI, notas na release |
 | `./tools/release/r3-release all` | `prepare` → `build` → `ship` |
 
@@ -34,6 +34,6 @@ Opções úteis:
 ./tools/release/r3-release all
 ```
 
-O workflow `build-release.yml` anexa `R3PrintAgent.exe`, `r3printagent` e `SHA256SUMS.txt` à release após o push da tag.
+O workflow `build-release.yml` anexa `R3PrintAgent.exe` e `SHA256SUMS.txt` à release após o push da tag.
 
 Skill do agente: `.cursor/skills/r3-release/SKILL.md`.

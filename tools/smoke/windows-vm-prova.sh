@@ -9,10 +9,10 @@ RAM="${R3_PRINT_WIN_RAM:-4G}"
 CPUS="${R3_PRINT_WIN_CPUS:-4}"
 VERSION="${R3_PRINT_WIN_VERSION:-10}"
 
-"$ROOT/tools/smoke/ci-build-windows.sh" "$ROOT/artifacts/ci-parity"
+"$ROOT/tools/smoke/ci-build-csharp.sh" "$ROOT/artifacts/ci-parity"
 
 SHARED="$ROOT/artifacts/ci-parity"
-EXE="$SHARED/R3PrintAgent.exe"
+EXE="$SHARED/R3PrintAgent-csharp-2.0.exe"
 test -f "$EXE"
 
 if [[ ! -r /dev/kvm ]]; then

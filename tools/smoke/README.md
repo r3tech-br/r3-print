@@ -20,7 +20,7 @@ Wine **não** serve para UI `walk` (panic). Esta VM é a prova local do `.exe`.
 ./tools/smoke/ci-build-windows.sh
 ```
 
-Saída: `artifacts/ci-parity/R3PrintAgent.exe` (mesmo `rsrc` + `go build` do `build-release.yml`).
+Saída: `artifacts/ci-parity/R3PrintAgent-csharp-2.0.exe` (`ci-build-csharp.sh` / mesmo `dotnet publish` do CI).
 
 ## Obrigatório antes de mandar exe (abertura)
 

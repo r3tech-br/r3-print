@@ -30,4 +30,4 @@ O campo `version` / `User-Agent: R3PrintAgent/{version}` deve bater com a releas
 
 Resposta (`ok: true`): `versao`, `download_url`, `publicado_em`, `nome`. Implementação: `AppDownloads::versao` no Gestão (`AppDistribuicaoCatalog::SLUG_R3_PRINT`).
 
-O agente Go compara `versao` com `internal/version` e alerta quando `versao` do servidor é maior.
+O agente C# compara `versao` com a versão em `R3PrintAgent.csproj` e alerta quando `versao` do servidor é maior.

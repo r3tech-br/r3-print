@@ -1,5 +1,5 @@
 ---
-description: Prova obrigatória de build e integração HTTP antes de fechar mudanças no R3 Print
+description: Prova build Windows C# (R3 Print)
 alwaysApply: true
 ---
 
@@ -7,6 +7,6 @@ alwaysApply: true
 
 Corpo: [prova-build.md](../../docs/agents/protocols/prova-build.md).
 
-Mudança no agente Go (`cmd/r3printagent`, `internal/*`), `build.ps1` ou workflow exige build Windows **neste turno** (local, `build.sh` cross-compile ou CI) e, se o contrato HTTP mudar, smoke na HML Gestão `8088`.
+Mudança em `legacy/R3PrintAgent.cs`, `R3PrintAgent.csproj`, workflows de release ou `tools/build-windows-csharp.ps1` exige **`dotnet publish`** neste turno (local ou CI `build-release.yml` / `build-windows-agent.yml`).
 
 Proibido afirmar pronto só com leitura de código.

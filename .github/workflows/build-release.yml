@@ -28,26 +28,6 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Versão: $VERSION"
 
-  linux:
-    name: r3printagent (Go, dev Linux)
-    runs-on: ubuntu-latest
-    needs: meta
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - run: |
-          mkdir -p artifacts
-          go build -ldflags "-s -w" -o artifacts/r3printagent ./cmd/r3printagent
-          ls -la artifacts/
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: linux-${{ needs.meta.outputs.version }}
-          path: artifacts/r3printagent
-          if-no-files-found: error
-
   windows:
     name: R3PrintAgent.exe (C# WinForms)
     runs-on: windows-latest
@@ -76,7 +56,7 @@ jobs:
   release:
     name: GitHub Release + Gestão
     runs-on: ubuntu-latest
-    needs: [meta, linux, windows]
+    needs: [meta, windows]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -85,9 +65,8 @@ jobs:
       - name: Bundle artifacts
         run: |
           mkdir -p artifacts
-          cp "dist/linux-${{ needs.meta.outputs.version }}/r3printagent" artifacts/
           cp "dist/windows-${{ needs.meta.outputs.version }}/R3PrintAgent.exe" artifacts/
-          cd artifacts && sha256sum r3printagent R3PrintAgent.exe > SHA256SUMS.txt
+          cd artifacts && sha256sum R3PrintAgent.exe > SHA256SUMS.txt
           cat SHA256SUMS.txt
           ls -la
 
@@ -96,7 +75,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            artifacts/r3printagent
             artifacts/R3PrintAgent.exe
             artifacts/SHA256SUMS.txt
           generate_release_notes: false

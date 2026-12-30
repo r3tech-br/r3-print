@@ -15,7 +15,7 @@ Aplicar **somente** quando o usuário solicitar release, tag ou publicação do 
 | **B** | Minor (recursos novos compatíveis) |
 | **C** | Patch (correções) |
 
-Tag Git: **`vA.B.C`** (ex.: `v1.3.1`). Versão em `internal/version/version.go` (`const Version`).
+Tag Git: **`vA.B.C`** (ex.: `v2.0.1`). Versão em `legacy/R3PrintAgent.csproj` (`<Version>`).
 
 **Incremento padrão:** **C** +1. **B** ou **A** conforme escopo e alinhamento com `R3PrintAgentService` no Gestão.
 
@@ -26,13 +26,13 @@ Tag Git: **`vA.B.C`** (ex.: `v1.3.1`). Versão em `internal/version/version.go` 
 1. `./tools/release/r3-release plan` — conferir versão, tags e próximo semver.
 2. `./tools/release/r3-release prepare` — metadados + changelog `Desenvolvimento/ATUALIZACOES/A.B.C.md`.
 3. Revisar changelog (sem placeholders).
-4. `./tools/release/r3-release build` ou `./build.sh all` (opcional; CI compila após a tag).
+4. `./tools/release/r3-release build` ou `./tools/smoke/ci-build-csharp.sh` (opcional; CI compila após a tag).
 5. `./tools/release/r3-release ship` — commit, tag `vA.B.C`, push, watch `build-release.yml`, notas na release.  
    Pipeline completo: `./tools/release/r3-release all`.
 
 Manual equivalente: tag `git tag -a vA.B.C`, `git push origin HEAD` + tag; aguardar workflow **Build Release**; `gh release edit` com o changelog.
 
-6. Confirmar artefatos `R3PrintAgent.exe`, `r3printagent`, `SHA256SUMS.txt`.
+6. Confirmar artefatos `R3PrintAgent.exe` e `SHA256SUMS.txt` (somente C#).
 
 `r3-release` e esta rule **não** alteram o repositório Gestão. Ajustes no ERP são tarefa separada, fora do escopo do **r3-print**.
 

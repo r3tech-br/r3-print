@@ -9,8 +9,8 @@ description: Use before r3-validar when R3PrintAgent.cs or build changed — Win
 
 | Superfície | Quando | Prova |
 | --- | --- | --- |
-| `R3PrintAgent.cs` | qualquer patch C# | `build.ps1` ou workflow CI |
-| `build.ps1` / `build.sh` / workflow | build | `./build.sh all` ou `build-release.yml` |
+| `legacy/R3PrintAgent.cs` | qualquer patch C# | `build.sh` / `dotnet publish` ou workflow CI |
+| `build.sh` / workflow | build | `./build.sh` ou `build-release.yml` |
 | Pareamento / jobs HTTP | alteração de JSON ou rotas | `POST` inválido em `/r3-print-agent-api/pair` na HML `8088` |
 | Versão release | tag pedida | tag + artefato na release |
 

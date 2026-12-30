@@ -33,11 +33,12 @@ def run(cmd: list[str], *, cwd: Path | None = None, check: bool = True) -> subpr
 
 
 def read_version() -> str:
-    text = (root() / "internal/version/version.go").read_text(encoding="utf-8")
-    m = re.search(r'const Version = "([^"]+)"', text)
-    if not m:
-        raise SystemExit("Version não encontrada em internal/version/version.go")
-    return m.group(1)
+    csproj = root() / "legacy/R3PrintAgent.csproj"
+    if csproj.is_file():
+        m = re.search(r"<Version>([^<]+)</Version>", csproj.read_text(encoding="utf-8"))
+        if m:
+            return m.group(1).strip()
+    raise SystemExit("Versão não encontrada em legacy/R3PrintAgent.csproj")
 
 
 def parse_semver(v: str) -> tuple[int, int, int]:
@@ -124,21 +125,15 @@ def set_version(new_ver: str) -> None:
     r = root()
     old_ver = read_version()
 
-    vfile = r / "internal/version/version.go"
-    vfile.write_text(
-        f'package version\n\nconst Version = "{new_ver}"\n\nfunc UserAgent() string {{\n\treturn "R3PrintAgent/" + Version\n}}\n',
-        encoding="utf-8",
-    )
-
-    manifest = r / "cmd/r3printagent/r3printagent.manifest"
-    mt = manifest.read_text(encoding="utf-8")
-    mt = re.sub(
-        r'(<assemblyIdentity version=")[^"]+(")',
-        rf"\g<1>{new_ver}.0\2",
-        mt,
-        count=1,
-    )
-    manifest.write_text(mt, encoding="utf-8")
+    csproj = r / "legacy/R3PrintAgent.csproj"
+    if csproj.is_file():
+        ct = csproj.read_text(encoding="utf-8")
+        ct = re.sub(r"(<Version>)[^<]+(</Version>)", rf"\g<1>{new_ver}\g<2>", ct, count=1)
+        parts = new_ver.split(".")
+        asm = f"{new_ver}.0" if len(parts) == 3 else new_ver
+        ct = re.sub(r"(<AssemblyVersion>)[^<]+(</AssemblyVersion>)", rf"\g<1>{asm}\g<2>", ct, count=1)
+        ct = re.sub(r"(<FileVersion>)[^<]+(</FileVersion>)", rf"\g<1>{asm}\g<2>", ct, count=1)
+        csproj.write_text(ct, encoding="utf-8")
 
     for rel in ("README.md", "AGENTS.md"):
         path = r / rel
@@ -174,22 +169,21 @@ def create_changelog(ver: str, *, force: bool) -> Path:
 
 ## Áreas
 
-- Agente Go (`cmd/r3printagent`, `internal/*`)
+- Agente C# (`legacy/R3PrintAgent.csproj`)
 - CI `build-release.yml`
 
 ---
 
 ## Validação
 
-1. `./build.sh all` ou workflow **Build Release** na tag `v{ver}`.
+1. `./tools/smoke/ci-build-csharp.sh` ou workflow **Build Release** na tag `v{ver}`.
 2. Windows: `R3PrintAgent.exe` — pareamento e impressão FOOD/PDV.
-3. Linux (dev): `r3printagent` + `R3_PRINT_DRY_RUN=1` contra HML.
 
 ---
 
 ## Atualização
 
-- Tag **`v{ver}`** — artefatos `R3PrintAgent.exe`, `r3printagent` e `SHA256SUMS.txt` na release GitHub.
+- Tag **`v{ver}`** — artefatos `R3PrintAgent.exe` e `SHA256SUMS.txt` na release GitHub.
 """
     path.write_text(body, encoding="utf-8")
     return path
@@ -211,8 +205,9 @@ def cmd_prepare(args: argparse.Namespace) -> None:
 
 
 def cmd_build(_: argparse.Namespace) -> None:
-    script = root() / "build.sh"
-    subprocess.run([str(script), "all", str(root() / "artifacts")], cwd=root(), check=True)
+    script = root() / "tools/smoke/ci-build-csharp.sh"
+    out = root() / "artifacts"
+    subprocess.run([str(script), str(out)], cwd=root(), check=True)
 
 
 def confirm(msg: str, assume_yes: bool) -> bool:
@@ -336,7 +331,7 @@ def main() -> None:
     p_prep = sub.add_parser("prepare", help="Bump versão + changelog + metadados")
     p_prep.set_defaults(func=cmd_prepare)
 
-    p_build = sub.add_parser("build", help="./build.sh all")
+    p_build = sub.add_parser("build", help="./build.sh (C#)")
     p_build.set_defaults(func=cmd_build)
 
     p_ship = sub.add_parser("ship", help="commit, tag, push, CI e notas da release")

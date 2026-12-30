@@ -1,3 +1,3 @@
-# Legado C#
+# R3 Print Agent (WinForms)
 
-`R3PrintAgent.cs` é a implementação WinForms/C# anterior à migração para Go (`cmd/r3printagent`). Mantido só como referência de comportamento; o build oficial é `build.ps1` → Go.
+Implementação oficial do agente Windows. Build: `dotnet publish R3PrintAgent.csproj -c Release`.

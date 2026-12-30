@@ -10,7 +10,7 @@ O ERP (**[r3-gestao-nouveau](https://github.com/r3tech-br/r3-gestao-nouveau)**) 
 | Item | Valor |
 | --- | --- |
 | Repositório | `r3tech-br/r3-print` |
-| Versão publicada | **2.0.0** (WinForms C# em `legacy/`; `internal/version/version.go` alinhado) |
+| Versão publicada | **2.0.1** (WinForms C# em `legacy/`) |
 | Download | [Última release](https://github.com/r3tech-br/r3-print/releases/latest/download/R3PrintAgent.exe) |
 | Checkout neste PC | `/run/media/luan/Trabalho/r3-print` |
 
@@ -36,31 +36,15 @@ Perfil local: `%LOCALAPPDATA%\R3Tech\PrintAgent\config.json` (token de 256 bits;
 
 Linux com SDK: `./tools/smoke/ci-build-csharp.sh`.
 
-**Linux (teste local):** worker + UI web; impressão via CUPS ou simulação:
-
-```bash
-./build.sh linux
-R3_PRINT_DRY_RUN=1 ./dist/r3printagent
-# abra http://127.0.0.1:8769 — pareamento contra HML (ex.: http://127.0.0.1:8088)
-```
-
-Com CUPS e fila real, omita `R3_PRINT_DRY_RUN` para usar `lp`.
-
-**Cross-compile Windows:**
-
-```bash
-./build.sh windows
-```
-
-Saída: `dist/r3printagent` (Linux) ou `dist/R3PrintAgent.exe` (Windows).
+**VM / smoke no Linux:** `./tools/smoke/vm-facil.sh` (compila C# e prepara pasta `\\host\Data` na VM Windows).
 
 ## Release (GitHub)
 
 Publicação **somente** por tag `v*`:
 
-1. Versão em `legacy/R3PrintAgent.csproj` e `internal/version/version.go`.
+1. Versão em `legacy/R3PrintAgent.csproj`.
 2. Changelog em `Desenvolvimento/ATUALIZACOES/<versão>.md`.
-3. Tag `v*` → workflow **Build Release** publica `R3PrintAgent.exe` (C#), `r3printagent` e `SHA256SUMS.txt`.
+3. Tag `v*` → workflow **Build Release** publica `R3PrintAgent.exe` (C#) e `SHA256SUMS.txt`.
 
 Detalhe: `./tools/release/r3-release`, skill `r3-release`, `.cursor/rules/deploy-release.mdc` e `AGENTS.md`.
 
