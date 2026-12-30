@@ -1157,15 +1157,16 @@ namespace R3Tech.PrintAgent
                             rendered.Seek(0);
                             using (var input = System.IO.WindowsRuntimeStreamExtensions.AsStreamForRead(rendered))
                             using (var image = Image.FromStream(input))
+                            using (var flat = FlattenOnWhite((Bitmap)image))
                             {
                                 if (thermal)
                                 {
-                                    DrawThermalPage(graphics, (Bitmap)image);
+                                    DrawThermalPage(graphics, flat);
                                 }
                                 else
                                 {
-                                    float scale = Math.Min(area.Width / image.Width, area.Height / image.Height);
-                                    graphics.DrawImage(image, 0, 0, image.Width * scale, image.Height * scale);
+                                    float scale = Math.Min(area.Width / flat.Width, area.Height / flat.Height);
+                                    graphics.DrawImage(flat, 0, 0, flat.Width * scale, flat.Height * scale);
                                 }
                             }
                         }
@@ -1216,10 +1217,21 @@ namespace R3Tech.PrintAgent
             }
         }
 
+        private static Bitmap FlattenOnWhite(Bitmap source)
+        {
+            var flat = new Bitmap(source.Width, source.Height, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+            using (var graphics = Graphics.FromImage(flat))
+            {
+                graphics.Clear(Color.White);
+                graphics.DrawImage(source, 0, 0, source.Width, source.Height);
+            }
+            return flat;
+        }
+
         private static Bitmap ThermalMonochrome(Bitmap source)
         {
-            // Reforça o contorno das fontes pequenas sem dilatar módulos do QR Code.
-            const int threshold = 180;
+            // Anti-alias de PDF (~200–240) precisa virar preto; limiar baixo deixava texto “lavado”.
+            const int threshold = 240;
             var bounds = new Rectangle(0, 0, source.Width, source.Height);
             var output = new Bitmap(bounds.Width, bounds.Height, System.Drawing.Imaging.PixelFormat.Format1bppIndexed);
             try
@@ -1244,8 +1256,17 @@ namespace R3Tech.PrintAgent
                             for (int x = 0; x < bounds.Width; x++)
                             {
                                 int offset = x * 4;
-                                int gray = (29 * colors[offset] + 150 * colors[offset + 1] + 77 * colors[offset + 2]) >> 8;
                                 int alpha = colors[offset + 3];
+                                int r = colors[offset];
+                                int g = colors[offset + 1];
+                                int b = colors[offset + 2];
+                                if (alpha < 255 && r <= alpha && g <= alpha && b <= alpha)
+                                {
+                                    r = r * 255 / alpha;
+                                    g = g * 255 / alpha;
+                                    b = b * 255 / alpha;
+                                }
+                                int gray = (29 * r + 150 * g + 77 * b) >> 8;
                                 int onWhite = (gray * alpha + 255 * (255 - alpha) + 127) / 255;
                                 if (onWhite < threshold)
                                     dots[x / 8] |= (byte)(0x80 >> (x % 8));

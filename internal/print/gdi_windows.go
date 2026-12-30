@@ -5,7 +5,6 @@ package print
 import (
 	"fmt"
 	"image"
-	"image/color"
 	"unsafe"
 
 	"github.com/lxn/win"
@@ -111,19 +110,20 @@ func printImages(printerName, documentName string, images []image.Image, thermal
 }
 
 func drawScaledA4(hdc win.HDC, img image.Image, areaW, areaH float64) {
-	b := img.Bounds()
+	flat := flattenOnWhite(img)
+	b := flat.Bounds()
 	iw := float64(b.Dx())
 	ih := float64(b.Dy())
 	scale := min(areaW/iw, areaH/ih)
 	destW := int(iw * scale)
 	destH := int(ih * scale)
-	stretchDIBits(hdc, 0, 0, destW, destH, toRGBA(img))
+	stretchDIBits(hdc, 0, 0, destW, destH, flat)
 }
 
 func drawThermalPage(hdc win.HDC, img image.Image) error {
-	rgba := toRGBA(img)
-	monoToRGBA(rgba)
-	return stretchDIBits(hdc, 0, 0, rgba.Bounds().Dx(), rgba.Bounds().Dy(), rgba)
+	flat := flattenOnWhite(img)
+	binarizeThermal(flat)
+	return stretchDIBits(hdc, 0, 0, flat.Bounds().Dx(), flat.Bounds().Dy(), flat)
 }
 
 func stretchDIBits(hdc win.HDC, x, y, w, h int, img *image.RGBA) error {
@@ -159,37 +159,6 @@ func stretchDIBits(hdc win.HDC, x, y, w, h int, img *image.RGBA) error {
 		return fmt.Errorf("StretchDIBits falhou: %v", e)
 	}
 	return nil
-}
-
-func monoToRGBA(src *image.RGBA) {
-	const threshold = 180
-	b := src.Bounds()
-	for y := b.Min.Y; y < b.Max.Y; y++ {
-		for x := b.Min.X; x < b.Max.X; x++ {
-			r, g, bl, a := src.At(x, y).RGBA()
-			gray := (29*int(r>>8) + 150*int(g>>8) + 77*int(bl>>8)) >> 8
-			onWhite := (gray*int(a>>8) + 255*(255-int(a>>8)) + 127) / 255
-			if onWhite < threshold {
-				src.SetRGBA(x, y, color.RGBA{0, 0, 0, 255})
-			} else {
-				src.SetRGBA(x, y, color.RGBA{255, 255, 255, 255})
-			}
-		}
-	}
-}
-
-func toRGBA(img image.Image) *image.RGBA {
-	if r, ok := img.(*image.RGBA); ok {
-		return r
-	}
-	b := img.Bounds()
-	out := image.NewRGBA(b)
-	for y := b.Min.Y; y < b.Max.Y; y++ {
-		for x := b.Min.X; x < b.Max.X; x++ {
-			out.Set(x, y, img.At(x, y))
-		}
-	}
-	return out
 }
 
 func min(a, b float64) float64 {
