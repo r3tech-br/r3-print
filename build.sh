@@ -24,6 +24,9 @@ case "$TARGET" in
   windows)
     OUT="${2:-$ROOT/dist/R3PrintAgent.exe}"
     mkdir -p "$(dirname "$OUT")"
+    if command -v rsrc >/dev/null 2>&1 || go install github.com/akavel/rsrc@latest; then
+      rsrc -manifest cmd/r3printagent/r3printagent.manifest -ico assets/favicon.ico -o cmd/r3printagent/rsrc.syso
+    fi
     GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w" -o "$OUT" ./cmd/r3printagent
     echo "OK: $OUT"
     ;;

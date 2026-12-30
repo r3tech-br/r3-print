@@ -1,0 +1,62 @@
+name: Smoke Windows startup
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "cmd/r3printagent/**"
+      - "internal/**"
+      - ".github/workflows/smoke-windows.yml"
+      - "tools/smoke/**"
+  push:
+    branches: [main]
+    paths:
+      - "cmd/r3printagent/**"
+      - "internal/**"
+
+permissions:
+  contents: read
+
+env:
+  CGO_ENABLED: "0"
+  GOFLAGS: "-buildvcs=false -trimpath"
+
+jobs:
+  startup:
+    name: R3PrintAgent.exe inicia (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build (mesmo passo do release CI)
+        shell: pwsh
+        run: |
+          go mod download
+          go install github.com/akavel/rsrc@latest
+          rsrc -manifest cmd/r3printagent/r3printagent.manifest `
+            -ico assets/favicon.ico `
+            -o cmd/r3printagent/rsrc.syso
+          $env:GOOS = "windows"
+          $env:GOARCH = "amd64"
+          go build -ldflags "-s -w -H windowsgui" -o artifacts/R3PrintAgent.exe ./cmd/r3printagent
+          Get-FileHash artifacts/R3PrintAgent.exe -Algorithm SHA256 | Format-List
+
+      - name: Smoke — processo permanece após Start-Process
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path artifacts/R3PrintAgent.exe
+          $p = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 8
+          $alive = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
+          if (-not $alive) {
+            throw "R3PrintAgent encerrou antes de 8s (sintoma: duplo clique sem janela)."
+          }
+          Stop-Process -Id $p.Id -Force
+          Write-Host "PASS: processo vivo 8s no Windows real."

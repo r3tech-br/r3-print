@@ -3,11 +3,12 @@
 package main
 
 import (
-	"log"
+	"os"
 )
 
 func main() {
 	if err := RunMain(); err != nil {
-		log.Fatal(err)
+		ShowStartupError(err.Error())
+		os.Exit(1)
 	}
 }

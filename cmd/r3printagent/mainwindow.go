@@ -40,6 +40,17 @@ type AppWindow struct {
 }
 
 func RunMain() error {
+	already, err := startup.AcquireSingleInstance()
+	if err != nil {
+		return fmt.Errorf("não foi possível garantir instância única: %w", err)
+	}
+	if already {
+		if !startup.ActivateExistingMainWindow() {
+			ShowStartupInfo("O R3 Print Agent já está em execução.\n\nProcure o ícone perto do relógio do Windows ou encerre \"R3PrintAgent.exe\" no Gerenciador de tarefas para abrir outra cópia.")
+		}
+		return nil
+	}
+
 	cfg, _ := config.Load()
 	mw := &AppWindow{cfg: cfg}
 	mw.ag = worker.New(worker.Hooks{
@@ -58,7 +69,7 @@ func RunMain() error {
 
 	icon := loadIcon()
 
-	err := MainWindow{
+	err = MainWindow{
 		AssignTo: &mw.win,
 		Title:    "R3 Gestão Print Agent",
 		MinSize:  Size{920, 620},
@@ -189,17 +200,36 @@ func RunMain() error {
 		if reason != walk.CloseReasonUser {
 			return
 		}
+		if mw.ni == nil {
+			mw.ag.Stop()
+			return
+		}
 		*canceled = true
 		mw.win.Hide()
-		if mw.ni != nil {
-			_ = mw.ni.ShowInfo("R3 Print Agent", "O agente continua executando perto do relógio.")
-		}
+		_ = mw.ni.ShowInfo("R3 Print Agent", "O agente continua executando perto do relógio.")
 	})
 
-	mw.ni, err = walk.NewNotifyIcon(mw.win)
-	if err != nil {
-		return err
+	mw.setupTrayIcon(icon)
+
+	if strings.TrimSpace(cfg.Token) != "" {
+		_ = startup.RegisterRunKey()
 	}
+
+	mw.loadPrinters()
+	mw.setStatus("Iniciando...")
+	go mw.ag.Run()
+
+	mw.win.Run()
+	return nil
+}
+
+func (mw *AppWindow) setupTrayIcon(icon *walk.Icon) {
+	ni, err := walk.NewNotifyIcon(mw.win)
+	if err != nil {
+		mw.appendLog("Bandeja do sistema indisponível: " + err.Error() + " — a janela permanece aberta; use Sair no menu para encerrar.")
+		return
+	}
+	mw.ni = ni
 	if icon != nil {
 		_ = mw.ni.SetIcon(icon)
 	}
@@ -212,24 +242,12 @@ func RunMain() error {
 	_ = exitAction.SetText("Sair")
 	exitAction.Triggered().Attach(mw.quit)
 	_ = mw.ni.ContextMenu().Actions().Add(exitAction)
-	ni := mw.ni
 	ni.MouseDown().Attach(func(_ int, _ int, button walk.MouseButton) {
 		if button == walk.LeftButton {
 			mw.showFromTray()
 		}
 	})
 	_ = mw.ni.SetVisible(true)
-
-	if strings.TrimSpace(cfg.Token) != "" {
-		_ = startup.RegisterRunKey()
-	}
-
-	mw.loadPrinters()
-	mw.setStatus("Iniciando...")
-	go mw.ag.Run()
-
-	mw.win.Run()
-	return nil
 }
 
 func loadIcon() *walk.Icon {
