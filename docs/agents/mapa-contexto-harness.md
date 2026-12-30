@@ -22,7 +22,7 @@ Detalhe: [autoaprendizagem/consulta.md](autoaprendizagem/consulta.md).
 | C# / build Windows | `build.ps1`, workflow release | [prova-build.md](protocols/prova-build.md) |
 | Sintoma, reproduzir | skill `r3-diagnosticar` | [integracao-gestao.md](integracao-gestao.md) |
 | Fechar diff / prova | `r3-prova-build-profunda` → `r3-validar` | [prova-build.md](protocols/prova-build.md) |
-| Tag / GitHub Release | `deploy-release.mdc` | `AGENTS.md` |
+| Tag / GitHub Release | skill `r3-release` | `deploy-release.mdc`, `./tools/release/r3-release` |
 | API ↔ Gestão | [integracao-gestao.md](integracao-gestao.md) | [gestao-print-agent-api.md](../contracts/gestao-print-agent-api.md) |
 | Harness: memória, protocolo | `r3-auto-desenvolvimento` | [autoaprendizagem/](autoaprendizagem/README.md) |
 | Workflow multi-agente | `r3-multi-agentes` | [workflows/README.md](../workflows/README.md) |

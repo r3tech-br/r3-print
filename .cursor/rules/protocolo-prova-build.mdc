@@ -7,6 +7,6 @@ alwaysApply: true
 
 Corpo: [prova-build.md](../../docs/agents/protocols/prova-build.md).
 
-Mudança em `R3PrintAgent.cs`, `build.ps1` ou workflow exige build Windows **neste turno** (local ou CI) e, se o contrato HTTP mudar, smoke na HML Gestão `8088`.
+Mudança no agente Go (`cmd/r3printagent`, `internal/*`), `build.ps1` ou workflow exige build Windows **neste turno** (local, `build.sh` cross-compile ou CI) e, se o contrato HTTP mudar, smoke na HML Gestão `8088`.
 
 Proibido afirmar pronto só com leitura de código.

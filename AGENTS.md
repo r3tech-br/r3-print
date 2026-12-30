@@ -1,11 +1,12 @@
 # R3 Print — agente Windows de impressão
 
-Cliente desktop **.NET Framework** (WinForms + `csc`) que imprime jobs enfileirados pelo **R3 Gestão Nouveau** (FOOD e PDV Online). Não há servidor próprio: o binário consome a API `r3-print-agent-api` do Gestão.
+Cliente desktop **Go** (Win32 + `walk`) que imprime jobs enfileirados pelo **R3 Gestão Nouveau** (FOOD e PDV Online). Não há servidor próprio: o binário consome a API `r3-print-agent-api` do Gestão.
 
 | Peça | Onde |
 | --- | --- |
-| Fonte | `R3PrintAgent.cs` |
-| Build | `build.ps1` → `dist/R3PrintAgent.exe` |
+| Fonte | `cmd/r3printagent`, `internal/*` |
+| Build | `build.ps1` / `build.sh` → `dist/R3PrintAgent.exe` |
+| Legado C# | `legacy/R3PrintAgent.cs` (referência) |
 | Branding compile-time | `assets/r3tech_logo_white.png`, `assets/favicon.ico` |
 | Contrato HTTP | `docs/contracts/gestao-print-agent-api.md` |
 | Releases | GitHub `r3tech-br/r3-print`, tags `v*` |
@@ -34,23 +35,24 @@ Integração resumida: [docs/agents/integracao-gestao.md](docs/agents/integracao
 
 | Alvo | Uso |
 | --- | --- |
-| **Build local** | Windows + `build.ps1` |
-| **Build CI** | `.github/workflows/build-windows-release.yml` em `windows-latest` |
+| **Build local** | Windows + `build.ps1` ou Linux + `build.sh` (cross-compile) |
+| **Build CI** | `.github/workflows/build-release.yml` em `ubuntu-latest` (Linux + Windows em paralelo) |
 | **Gestão HML** | `http://127.0.0.1:8088` — pareamento e fila (prova de integração quando o diff tocar protocolo HTTP) |
+| **Agente Linux (dev)** | `./build.sh linux` → `R3_PRINT_DRY_RUN=1 ./dist/r3printagent` → UI `http://127.0.0.1:8769` |
 | **Gestão PROD** | `https://gestao.r3tech.app.br` — só leitura/diagnóstico quando a tarefa pedir; alterações no ERP seguem o `AGENTS.md` do Gestão |
 
 Arquivos privados, fora do Git: `AGENTS.LUAN.md` (se tokens forem necessários para prova API), credenciais de login HML.
 
 ## Versão
 
-Esquema **semver `A.B.C`** alinhado à constante `Version` em `R3PrintAgent.cs` (hoje **1.3.1**).
+Esquema **semver `A.B.C`** alinhado à constante `Version` em `internal/version/version.go` (hoje **1.3.2**).
 
 | Item | Valor |
 | --- | --- |
-| Tag Git | `v1.3.1` |
+| Tag Git | `v1.3.2` |
 | Artefato release | `R3PrintAgent.exe` |
-| Changelog | `Desenvolvimento/ATUALIZACOES/1.3.1.md` |
-| Última publicada (referência) | **1.3.1** |
+| Changelog | `Desenvolvimento/ATUALIZACOES/1.3.2.md` |
+| Última publicada (referência) | **1.3.2** |
 
 Próximo patch: incrementar **C**; release menor/média: **B** ou **A** conforme escopo — ver `deploy-release.mdc`.
 
@@ -59,7 +61,7 @@ Próximo patch: incrementar **C**; release menor/média: **B** ou **A** conforme
 1. Pré-voo: [contexto-operacional-agentes.md](docs/agents/protocols/contexto-operacional-agentes.md) + mem-local `project_id=r3-print`.
 2. Código: skill `r3-desenvolver` → protocolos em [protocols/README.md](docs/agents/protocols/README.md).
 3. Fechar: `r3-prova-build-profunda` → `r3-validar` (build CI ou `build.ps1` + smoke HTTP na HML quando couber).
-4. Tarefa não trivial em `R3PrintAgent.cs` / workflow: `tools/registro-trabalho/r3-trabalho abrir` antes do patch.
+4. Tarefa não trivial no agente Go / workflow: `tools/registro-trabalho/r3-trabalho abrir` antes do patch.
 
 Roteiro: [mapa-contexto-harness.md](docs/agents/mapa-contexto-harness.md).
 
@@ -70,7 +72,7 @@ Roteiro: [mapa-contexto-harness.md](docs/agents/mapa-contexto-harness.md).
 | Mapa do harness | [mapa-contexto-harness.md](docs/agents/mapa-contexto-harness.md) |
 | Implementar / corrigir | skill `r3-desenvolver` |
 | Contrato API Gestão | [gestao-print-agent-api.md](docs/contracts/gestao-print-agent-api.md) |
-| Release / tag | `deploy-release.mdc` |
+| Release / tag | skill `r3-release`, `./tools/release/r3-release`, `deploy-release.mdc` |
 | Prova build + integração | [prova-build.md](docs/agents/protocols/prova-build.md), skills `r3-prova-build-profunda`, `r3-validar` |
 | Memória persistente | skill `mem-local`, [mem-local.md](docs/agents/mem-local.md) |
 | Registro de trabalho | [registro-trabalho-agente.md](docs/agents/protocols/registro-trabalho-agente.md) |

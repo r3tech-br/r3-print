@@ -25,5 +25,6 @@ como checklist.
 | economia-contexto | Chat longo, workflow | [economia-contexto.md](economia-contexto.md) | `protocolo-economia-contexto.mdc` | `r3-multi-agentes` |
 | bugs-descobertos | Bug fora do escopo na investigação | [bugs-descobertos.md](bugs-descobertos.md) | `protocolo-bugs-descobertos.mdc` | `r3-diagnosticar` |
 | registro-trabalho | Tarefa não trivial em `public/` | [registro-trabalho-agente.md](registro-trabalho-agente.md) | `protocolo-registro-trabalho.mdc` | `r3-registro-trabalho` |
+| release agente | Tag / GitHub Release (pedido explícito) | [deploy-release.mdc](../../../.cursor/rules/deploy-release.mdc) | `deploy-release.mdc` | `r3-release` |
 
 Criar protocolo novo: skill `r3-protocolos`. Modelo: [_modelo.md](_modelo.md).

@@ -10,7 +10,7 @@ O ERP (**[r3-gestao-nouveau](https://github.com/r3tech-br/r3-gestao-nouveau)**) 
 | Item | Valor |
 | --- | --- |
 | Repositório | `r3tech-br/r3-print` |
-| Versão publicada | **1.3.1** (ver `R3PrintAgent.cs`) |
+| Versão publicada | **1.3.2** (ver `internal/version/version.go`) |
 | Download | [Última release](https://github.com/r3tech-br/r3-print/releases/latest/download/R3PrintAgent.exe) |
 | Checkout neste PC | `/run/media/luan/Trabalho/r3-print` |
 
@@ -26,26 +26,42 @@ Documentação do agente para operação e pareamento: seções abaixo e `docs/c
 
 Perfil local: `%LOCALAPPDATA%\R3Tech\PrintAgent\config.json` (token de 256 bits; no servidor só SHA-256).
 
-## Build local (Windows)
+## Build local
 
-Requisitos: .NET Framework 4.x (`csc.exe`), Windows SDK 8.1 (`Windows.winmd` para PDF nativo).
+**Windows** (recomendado para testar UI/impressão): Go 1.22+, `rsrc` (instalado pelo `build.ps1`).
 
 ```powershell
 cd C:\caminho\r3-print
 .\build.ps1
 ```
 
-Saída padrão: `dist\R3PrintAgent.exe`. Use `-OutputPath` para outro caminho.
+**Linux (teste local):** worker + UI web; impressão via CUPS ou simulação:
+
+```bash
+./build.sh linux
+R3_PRINT_DRY_RUN=1 ./dist/r3printagent
+# abra http://127.0.0.1:8769 — pareamento contra HML (ex.: http://127.0.0.1:8088)
+```
+
+Com CUPS e fila real, omita `R3_PRINT_DRY_RUN` para usar `lp`.
+
+**Cross-compile Windows:**
+
+```bash
+./build.sh windows
+```
+
+Saída: `dist/r3printagent` (Linux) ou `dist/R3PrintAgent.exe` (Windows).
 
 ## Release (GitHub)
 
 Publicação **somente** por tag `v*`:
 
-1. Atualizar versão em `R3PrintAgent.cs` (`Assembly*Version` e constante `Version`).
+1. Atualizar versão em `internal/version/version.go`.
 2. Changelog em `Desenvolvimento/ATUALIZACOES/<versão>.md`.
-3. Tag anotada `v1.3.1` → push → workflow **Build Windows Release** gera `R3PrintAgent.exe` na release.
+3. Tag anotada `v1.3.2` → push → workflow **Build Release** (`build-release.yml`) publica `R3PrintAgent.exe`, `r3printagent` e `SHA256SUMS.txt`.
 
-Detalhe: rule `.cursor/rules/deploy-release.mdc` e `AGENTS.md`.
+Detalhe: `./tools/release/r3-release`, skill `r3-release`, `.cursor/rules/deploy-release.mdc` e `AGENTS.md`.
 
 ## Agente / harness
 

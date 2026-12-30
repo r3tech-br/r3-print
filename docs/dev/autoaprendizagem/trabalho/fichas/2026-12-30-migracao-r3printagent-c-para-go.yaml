@@ -1,0 +1,40 @@
+id: 2026-12-30-migracao-r3printagent-c-para-go
+titulo: "Migração R3PrintAgent C# para Go"
+status: concluido
+
+iniciado_em: "2026-12-30T15:08:30-0300"
+terminado_em: "2026-12-30T15:13:59-0300"
+
+contexto:
+  demanda_id: ""
+  workflow_id: ""
+  branch: main
+  sessao_ref: null
+
+agente:
+  tipo: cursor
+  onda: null
+  responsavel: null
+
+escopo:
+  modulos:
+    - agent
+  arquivos: []
+  tags: []
+
+eventos:
+  - em: "2026-12-30T15:08:30-0300"
+    nota: Registro aberto via registro_trabalho.py
+
+resultado:
+  resumo: "Migração do agente para Go: cmd/r3printagent, internal (api, worker, print RAW/PDF, UI walk). C# em legacy/. build.ps1/sh e CI sem SDK 8.1. Prova: GOOS=windows go build e smoke POST pair na HML 8088."
+  validacao: ok
+  commits: []
+  pr: null
+  prova: []
+
+relacionado:
+  supersede: null
+  superseded_by: null
+  licoes: []
+  demanda_url: null

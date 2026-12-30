@@ -15,37 +15,26 @@ Aplicar **somente** quando o usuário solicitar release, tag ou publicação do 
 | **B** | Minor (recursos novos compatíveis) |
 | **C** | Patch (correções) |
 
-Tag Git: **`vA.B.C`** (ex.: `v1.3.1`). Versão em `R3PrintAgent.cs`: `Assembly*Version` (`A.B.C.0`) e `private const string Version`.
+Tag Git: **`vA.B.C`** (ex.: `v1.3.1`). Versão em `internal/version/version.go` (`const Version`).
 
 **Incremento padrão:** **C** +1. **B** ou **A** conforme escopo e alinhamento com `R3PrintAgentService` no Gestão.
 
 ## Fluxo obrigatório
 
-1. Conferir versão em `R3PrintAgent.cs`, `README.md`, `AGENTS.md`, `git tag -l 'v1.*'`, `gh release list -R r3tech-br/r3-print`.
-2. Atualizar metadados de versão de forma consistente.
-3. **Changelog** — `Desenvolvimento/ATUALIZACOES/A.B.C.md` **antes** do commit (estilo PDV: resumo, áreas, validação, atualização).
-4. Build: `build.ps1` no Windows **ou** confiar no CI após a tag.
-5. Commit (somente quando houver mudanças a publicar).
-6. Tag: `git tag -a vA.B.C -m "Release A.B.C"`.
-7. `git push origin main` e `git push origin vA.B.C`.
-8. Se a release ainda não existir:
+**Atalho (recomendado):** skill `r3-release` e `./tools/release/r3-release` — ver `tools/release/README.md`.
 
-   ```bash
-   gh release create v1.3.2 --repo r3tech-br/r3-print --title "Release 1.3.2" \
-     --notes-file Desenvolvimento/ATUALIZACOES/1.3.2.md
-   ```
+1. `./tools/release/r3-release plan` — conferir versão, tags e próximo semver.
+2. `./tools/release/r3-release prepare` — metadados + changelog `Desenvolvimento/ATUALIZACOES/A.B.C.md`.
+3. Revisar changelog (sem placeholders).
+4. `./tools/release/r3-release build` ou `./build.sh all` (opcional; CI compila após a tag).
+5. `./tools/release/r3-release ship` — commit, tag `vA.B.C`, push, watch `build-release.yml`, notas na release.  
+   Pipeline completo: `./tools/release/r3-release all`.
 
-9. Aguardar workflow **Build Windows Release**:
+Manual equivalente: tag `git tag -a vA.B.C`, `git push origin HEAD` + tag; aguardar workflow **Build Release**; `gh release edit` com o changelog.
 
-   ```bash
-   RUN_ID=$(gh run list -R r3tech-br/r3-print --workflow build-windows-release.yml --limit 20 \
-     --json databaseId,headBranch,status,conclusion \
-     --jq 'first(.[] | select(.headBranch == "v1.3.2")) | .databaseId')
-   gh run watch "$RUN_ID" --exit-status -R r3tech-br/r3-print
-   ```
+6. Confirmar artefatos `R3PrintAgent.exe`, `r3printagent`, `SHA256SUMS.txt`.
 
-10. Atualizar `R3PrintAgentClientRelease::PUBLISHED_VERSION` e download no **Gestão** quando a UI deve refletir a nova versão.
-11. Confirmar: versão, tag, URL da release, artefato `R3PrintAgent.exe`.
+`r3-release` e esta rule **não** alteram o repositório Gestão. Ajustes no ERP são tarefa separada, fora do escopo do **r3-print**.
 
 ## Artefato
 

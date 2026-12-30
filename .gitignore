@@ -1,6 +1,8 @@
 # Build local
 /dist/
 /artifacts/
+cmd/r3printagent/rsrc.syso
+/artifacts/
 *.user
 *.suo
 
