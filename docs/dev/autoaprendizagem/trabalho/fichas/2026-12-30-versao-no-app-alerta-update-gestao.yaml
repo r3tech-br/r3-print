@@ -1,0 +1,40 @@
+id: 2026-12-30-versao-no-app-alerta-update-gestao
+titulo: Versão no app + alerta update Gestão
+status: concluido
+
+iniciado_em: "2026-12-30T15:44:07-0300"
+terminado_em: "2026-12-30T15:45:08-0300"
+
+contexto:
+  demanda_id: ""
+  workflow_id: ""
+  branch: main
+  sessao_ref: null
+
+agente:
+  tipo: cursor
+  onda: null
+  responsavel: null
+
+escopo:
+  modulos:
+    - agent
+  arquivos: []
+  tags: []
+
+eventos:
+  - em: "2026-12-30T15:44:07-0300"
+    nota: Registro aberto via registro_trabalho.py
+
+resultado:
+  resumo: Mini informativo de versão (rodapé/UI) e consulta GET /api/v1/public/apps/r3-print/versao com alerta de update. Contrato atualizado.
+  validacao: ok
+  commits: []
+  pr: null
+  prova: []
+
+relacionado:
+  supersede: null
+  superseded_by: null
+  licoes: []
+  demanda_url: null

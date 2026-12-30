@@ -20,6 +20,8 @@ type Hooks struct {
 	Log            func(string)
 	Status         func(string)
 	PrinterSummary func(int)
+	VersionStatus  func(VersionStatus)
+	UpdateAlert    func(published, downloadURL string)
 }
 
 type Agent struct {
@@ -32,6 +34,7 @@ type Agent struct {
 	running            bool
 	lastHeartbeat      time.Time
 	currentClaimedJob  int
+	mon                versionMonitor
 }
 
 func New(h Hooks) *Agent {
@@ -132,6 +135,7 @@ func (a *Agent) heartbeat(cfg *config.Agent) error {
 		a.hooks.PrinterSummary(len(list))
 	}
 	a.status("Online")
+	a.maybeCheckPublishedRelease(cfg.ServerURL)
 	return nil
 }
 
@@ -323,6 +327,7 @@ func (a *Agent) Pair(server, code string) error {
 	a.lastHeartbeat = time.Time{}
 	a.logf("Pareamento concluído com sucesso.")
 	a.status("Pareado — conectando...")
+	go a.checkPublishedRelease(server)
 	return nil
 }
 

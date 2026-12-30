@@ -45,14 +45,14 @@ Arquivos privados, fora do Git: `AGENTS.LUAN.md` (se tokens forem necessários p
 
 ## Versão
 
-Esquema **semver `A.B.C`** alinhado à constante `Version` em `internal/version/version.go` (hoje **1.3.2**).
+Esquema **semver `A.B.C`** alinhado à constante `Version` em `internal/version/version.go` (hoje **1.3.3**).
 
 | Item | Valor |
 | --- | --- |
-| Tag Git | `v1.3.2` |
+| Tag Git | `v1.3.3` |
 | Artefato release | `R3PrintAgent.exe` |
-| Changelog | `Desenvolvimento/ATUALIZACOES/1.3.2.md` |
-| Última publicada (referência) | **1.3.2** |
+| Changelog | `Desenvolvimento/ATUALIZACOES/1.3.3.md` |
+| Última publicada (referência) | **1.3.3** |
 
 Próximo patch: incrementar **C**; release menor/média: **B** ou **A** conforme escopo — ver `deploy-release.mdc`.
 

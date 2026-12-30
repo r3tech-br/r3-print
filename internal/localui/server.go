@@ -36,6 +36,8 @@ func Run() error {
 		Log:            state.addLog,
 		Status:         state.setStatus,
 		PrinterSummary: state.setPrinterCount,
+		VersionStatus:  state.setVersionStatus,
+		UpdateAlert:    state.showUpdateAlert,
 	})
 	state.ag.SetConfig(cfg)
 
@@ -62,8 +64,12 @@ type appState struct {
 	status        string
 	statusDetail  string
 	printerCount  int
-	printerList   []string
-	logs          []string
+	printerList        []string
+	logs               []string
+	publishedVersion   string
+	downloadURL        string
+	updateAvailable    bool
+	updateBanner       string
 }
 
 func (s *appState) addLog(line string) {
@@ -90,19 +96,38 @@ func (s *appState) setPrinterCount(n int) {
 	s.mu.Unlock()
 }
 
+func (s *appState) setVersionStatus(st worker.VersionStatus) {
+	s.mu.Lock()
+	s.publishedVersion = st.Published
+	s.downloadURL = st.DownloadURL
+	s.updateAvailable = st.UpdateAvailable
+	s.mu.Unlock()
+}
+
+func (s *appState) showUpdateAlert(published, download string) {
+	s.mu.Lock()
+	s.updateBanner = fmt.Sprintf("Nova versão %s publicada no Gestão (você está na v%s).", published, version.Version)
+	s.mu.Unlock()
+	s.addLog(fmt.Sprintf("ATUALIZAÇÃO: versão %s disponível — %s", published, download))
+}
+
 func (s *appState) handleState(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	_ = json.NewEncoder(w).Encode(map[string]interface{}{
-		"version":       version.Version,
-		"status":        s.status,
-		"status_detail": s.statusDetail,
-		"server":        s.cfg.ServerURL,
-		"paired":        strings.TrimSpace(s.cfg.Token) != "",
-		"printers":      s.printerList,
-		"printer_count": s.printerCount,
-		"logs":          append([]string(nil), s.logs...),
-		"dry_run":       os.Getenv("R3_PRINT_DRY_RUN") != "",
+		"version":            version.Version,
+		"published_version":  s.publishedVersion,
+		"download_url":       s.downloadURL,
+		"update_available":   s.updateAvailable,
+		"update_banner":      s.updateBanner,
+		"status":             s.status,
+		"status_detail":      s.statusDetail,
+		"server":             s.cfg.ServerURL,
+		"paired":             strings.TrimSpace(s.cfg.Token) != "",
+		"printers":           s.printerList,
+		"printer_count":      s.printerCount,
+		"logs":               append([]string(nil), s.logs...),
+		"dry_run":            os.Getenv("R3_PRINT_DRY_RUN") != "",
 	})
 }
 
@@ -206,10 +231,14 @@ button{background:#0070e8;color:#fff;border:0;padding:.55rem 1rem;border-radius:
 #status{font-size:1.4rem;font-weight:700;color:#1c9648}
 #log{background:#fff;border:1px solid #e0e7ef;height:220px;overflow:auto;font-size:.85rem;padding:.75rem;white-space:pre-wrap}
 .tag{font-size:.85rem;color:#5d6f8e}
+#verbar{font-size:.9rem;color:#24406b;margin:.25rem 0 1rem}
+#updatebox{display:none;background:#fff4e5;border:1px solid #f0d9a8;padding:.75rem;border-radius:8px;margin-bottom:1rem}
 </style>
 </head>
 <body>
 <h1>R3 Gestão Print Agent</h1>
+<p id="verbar" class="tag">Agente v…</p>
+<div id="updatebox"></div>
 <p class="tag">Modo desenvolvimento Linux — worker real, impressão via CUPS ou DRY-RUN (<code>R3_PRINT_DRY_RUN=1</code>)</p>
 <div class="card">
 <div id="status">Carregando…</div>
@@ -232,6 +261,9 @@ button{background:#0070e8;color:#fff;border:0;padding:.55rem 1rem;border-radius:
 async function refresh(){
   const r=await fetch('/api/state');
   const d=await r.json();
+  document.getElementById('verbar').textContent='Agente v'+d.version+(d.published_version?(' · Gestão publicou v'+d.published_version+(d.update_available?' (atualização disponível)':' (em dia)')):' · versão no Gestão: aguardando…');
+  const ub=document.getElementById('updatebox');
+  if(d.update_banner){ub.style.display='block';ub.textContent=d.update_banner+(d.download_url?(' Download: '+d.download_url):'');}else{ub.style.display='none';}
   document.getElementById('status').textContent=d.status||'—';
   document.getElementById('detail').textContent=(d.status_detail||'')+(d.dry_run?' · DRY-RUN ativo':'');
   document.getElementById('printers').textContent='Impressoras: '+(d.printer_count||0)+(d.printers&&d.printers.length?(' ('+d.printers.join(', ')+')'):'');

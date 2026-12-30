@@ -34,8 +34,9 @@ type AppWindow struct {
 	txtLog    *walk.TextEdit
 	lblStatus *walk.Label
 	lblDetail *walk.Label
-	lblPrinter *walk.Label
-	ni       *walk.NotifyIcon
+	lblPrinter     *walk.Label
+	lblVersionMeta *walk.Label
+	ni             *walk.NotifyIcon
 }
 
 func RunMain() error {
@@ -45,6 +46,8 @@ func RunMain() error {
 		Log:            mw.appendLog,
 		Status:         mw.setStatus,
 		PrinterSummary: mw.setPrinterCount,
+		VersionStatus:  mw.setVersionStatus,
+		UpdateAlert:    mw.showUpdateAlert,
 	})
 	mw.ag.SetConfig(cfg)
 
@@ -155,12 +158,21 @@ func RunMain() error {
 				},
 			},
 			Composite{
-				MaxSize: Size{0, 40},
+				MaxSize: Size{0, 52},
 				Layout:  HBox{Margins: Margins{24, 0, 24, 0}},
 				Children: []Widget{
-					Label{
-						Text: fmt.Sprintf("R3 Gestão Print Agent   v%s", version.Version),
-						Font: Font{Bold: true},
+					Composite{
+						Layout: VBox{MarginsZero: true},
+						Children: []Widget{
+							Label{
+								Text: fmt.Sprintf("R3 Gestão Print Agent   v%s", version.Version),
+								Font: Font{Bold: true},
+							},
+							Label{
+								AssignTo: &mw.lblVersionMeta,
+								Text:     "Versão publicada no Gestão: aguardando consulta…",
+							},
+						},
 					},
 					HSpacer{},
 					Label{Text: "Pode ser minimizado para a bandeja do sistema (system tray)."},
@@ -276,6 +288,35 @@ func (mw *AppWindow) setStatus(text string) {
 		if mw.ni != nil {
 			mw.ni.SetToolTip(shortTray(text))
 		}
+	})
+}
+
+func (mw *AppWindow) setVersionStatus(st worker.VersionStatus) {
+	if mw.lblVersionMeta == nil {
+		return
+	}
+	text := fmt.Sprintf("Versão publicada no Gestão: v%s", st.Published)
+	if st.UpdateAvailable {
+		text += " — há uma versão mais nova para download"
+	} else if st.Published != "" {
+		text += " — agente em dia"
+	}
+	mw.win.Synchronize(func() {
+		mw.lblVersionMeta.SetText(text)
+	})
+}
+
+func (mw *AppWindow) showUpdateAlert(published, download string) {
+	msg := fmt.Sprintf(
+		"O R3 Gestão publicou a versão %s do Print Agent.\n\nVocê está na v%s.\n\nBaixe em:\n%s",
+		published, version.Version, download,
+	)
+	mw.win.Synchronize(func() {
+		mw.appendLog(fmt.Sprintf("ATUALIZAÇÃO: versão %s disponível no Gestão.", published))
+		if mw.ni != nil {
+			_ = mw.ni.ShowWarning("Atualização do Print Agent", "Versão "+published+" disponível no R3 Gestão.")
+		}
+		walk.MsgBox(mw.win, "Atualização disponível", msg, walk.MsgBoxIconWarning)
 	})
 }
 

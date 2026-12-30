@@ -23,3 +23,11 @@ Rotas `food/print-agent/*` e UI em Configurações → Impressões — não usad
 ## Versionamento
 
 O campo `version` / `User-Agent: R3PrintAgent/{version}` deve bater com a release GitHub publicada. O Gestão pode exigir versão mínima para jobs PDF do PDV (conferir `R3PrintAgentService` no checkout do Gestão).
+
+### Versão publicada (consulta pública, sem auth)
+
+`GET {gestao}/api/v1/public/apps/r3-print/versao`
+
+Resposta (`ok: true`): `versao`, `download_url`, `publicado_em`, `nome`. Implementação: `AppDownloads::versao` no Gestão (`AppDistribuicaoCatalog::SLUG_R3_PRINT`).
+
+O agente Go compara `versao` com `internal/version` e alerta quando `versao` do servidor é maior.
