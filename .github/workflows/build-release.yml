@@ -84,3 +84,13 @@ jobs:
             artifacts/R3PrintAgent.exe
             artifacts/SHA256SUMS.txt
           generate_release_notes: false
+
+      - name: Publicar R3PrintAgent.exe no Gestão (produção)
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.meta.outputs.version }}"
+          curl -fsS -X POST "https://gestao.r3tech.app.br/api/v1/app-downloads/ingest" \
+            -F "produto=r3-print" \
+            -F "versao=${VERSION}" \
+            -F "arquivo=@artifacts/R3PrintAgent.exe"

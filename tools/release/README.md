@@ -22,7 +22,7 @@ Opções úteis:
 
 - `--bump minor|major` (default `patch`)
 - `--version A.B.C` (fixa versão)
-- `-y` / `--yes` — menos prompts
+- `-y` / `--yes` — menos prompts (use **antes** do subcomando: `r3-release --yes ship`)
 
 **Escopo:** somente o repositório **r3-print** (sem alterar Gestão nem outros projetos).
 
