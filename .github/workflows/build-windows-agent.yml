@@ -1,0 +1,57 @@
+# Build rápido do agente WinForms (R3PrintAgent.exe) — dispara em push main/legacy ou manual.
+name: Build Windows Agent (C#)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "legacy/**"
+      - "assets/favicon.ico"
+      - ".github/workflows/build-windows-agent.yml"
+      - "tools/build-windows-csharp.ps1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: win-agent-csharp-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: R3PrintAgent.exe (net48 WinForms)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore & publish
+        shell: pwsh
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          Set-Location legacy
+          dotnet restore R3PrintAgent.csproj
+          dotnet publish R3PrintAgent.csproj -c Release -o ../artifacts
+
+      - name: SHA256SUMS
+        shell: bash
+        run: |
+          cd artifacts
+          sha256sum R3PrintAgent.exe > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: R3PrintAgent-csharp
+          path: |
+            artifacts/R3PrintAgent.exe
+            artifacts/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7

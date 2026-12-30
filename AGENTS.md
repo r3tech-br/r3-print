@@ -1,12 +1,13 @@
 # R3 Print — agente Windows de impressão
 
-Cliente desktop **Go** (Win32 + `walk`) que imprime jobs enfileirados pelo **R3 Gestão Nouveau** (FOOD e PDV Online). Não há servidor próprio: o binário consome a API `r3-print-agent-api` do Gestão.
+Cliente desktop Windows (**C# WinForms**, `legacy/`) que imprime jobs enfileirados pelo **R3 Gestão Nouveau** (FOOD e PDV Online). Não há servidor próprio: o binário consome a API `r3-print-agent-api` do Gestão. Código **Go** (`cmd/r3printagent`) permanece para dev Linux/dry-run.
 
 | Peça | Onde |
 | --- | --- |
-| Fonte | `cmd/r3printagent`, `internal/*` |
-| Build | `build.ps1` / `build.sh` → `dist/R3PrintAgent.exe` |
-| Legado C# | `legacy/R3PrintAgent.cs` (referência) |
+| Fonte Windows (release) | `legacy/R3PrintAgent.cs`, `R3PrintAgent.csproj` |
+| Fonte Go (dev) | `cmd/r3printagent`, `internal/*` |
+| Build release | CI `dotnet publish` → `R3PrintAgent.exe`; local `tools/build-windows-csharp.ps1` |
+| Build Go | `build.ps1` / `build.sh` → `r3printagent` / cross-compile legado |
 | Branding compile-time | `assets/r3tech_logo_white.png`, `assets/favicon.ico` |
 | Contrato HTTP | `docs/contracts/gestao-print-agent-api.md` |
 | Releases | GitHub `r3tech-br/r3-print`, tags `v*` |
@@ -35,8 +36,8 @@ Integração resumida: [docs/agents/integracao-gestao.md](docs/agents/integracao
 
 | Alvo | Uso |
 | --- | --- |
-| **Build local** | Windows + `build.ps1` ou Linux + `build.sh` (cross-compile) |
-| **Build CI** | `.github/workflows/build-release.yml` em `ubuntu-latest` (Linux + Windows em paralelo) |
+| **Build local** | `tools/build-windows-csharp.ps1` ou `tools/smoke/ci-build-csharp.sh`; Go: `build.sh linux` |
+| **Build CI** | `build-release.yml` — `windows-latest` (C# exe) + Linux (`r3printagent`) |
 | **Gestão HML** | `http://127.0.0.1:8088` — pareamento e fila (prova de integração quando o diff tocar protocolo HTTP) |
 | **Agente Linux (dev)** | `./build.sh linux` → `R3_PRINT_DRY_RUN=1 ./dist/r3printagent` → UI `http://127.0.0.1:8769` |
 | **Gestão PROD** | `https://gestao.r3tech.app.br` — só leitura/diagnóstico quando a tarefa pedir; alterações no ERP seguem o `AGENTS.md` do Gestão |
@@ -45,14 +46,14 @@ Arquivos privados, fora do Git: `AGENTS.LUAN.md` (se tokens forem necessários p
 
 ## Versão
 
-Esquema **semver `A.B.C`** alinhado à constante `Version` em `internal/version/version.go` (hoje **1.3.7**).
+Esquema **semver `A.B.C`**: Windows segue `<Version>` em `legacy/R3PrintAgent.csproj`; harness Go usa `internal/version/version.go` (hoje **2.0.0**).
 
 | Item | Valor |
 | --- | --- |
-| Tag Git | `v1.3.7` |
-| Artefato release | `R3PrintAgent.exe` |
-| Changelog | `Desenvolvimento/ATUALIZACOES/1.3.7.md` |
-| Última publicada (referência) | **1.3.7** |
+| Tag Git | `v2.0.0` |
+| Artefato release | `R3PrintAgent.exe` (C# net48) |
+| Changelog | `Desenvolvimento/ATUALIZACOES/2.0.0.md` |
+| Última publicada (referência) | **2.0.0** |
 
 Próximo patch: incrementar **C**; release menor/média: **B** ou **A** conforme escopo — ver `deploy-release.mdc`.
 

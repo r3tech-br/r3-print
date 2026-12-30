@@ -1,6 +1,8 @@
 # Build local
 /dist/
 /artifacts/
+legacy/bin/
+legacy/obj/
 cmd/r3printagent/rsrc.syso
 /artifacts/
 *.user

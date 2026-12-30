@@ -15,20 +15,124 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("1.3.1.0")]
-[assembly: AssemblyFileVersion("1.3.1.0")]
-
 namespace R3Tech.PrintAgent
 {
+    internal static class BootLog
+    {
+        private static readonly object Gate = new object();
+        private static string LogPath;
+
+        private static string PathFile()
+        {
+            if (LogPath != null) return LogPath;
+            var dir = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "R3Tech", "PrintAgent");
+            Directory.CreateDirectory(dir);
+            LogPath = System.IO.Path.Combine(dir, "startup.log");
+            return LogPath;
+        }
+
+        internal static void Write(string format, params object[] args)
+        {
+            try
+            {
+                var line = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + string.Format(format, args ?? new object[0]) + Environment.NewLine;
+                lock (Gate)
+                    File.AppendAllText(PathFile(), line, Encoding.UTF8);
+            }
+            catch { }
+        }
+    }
+
+    internal static class SingleInstance
+    {
+        private const string MutexName = @"Local\R3Tech.R3PrintAgent.SingleInstance";
+        private const string MainWindowTitle = "R3 Gestão Print Agent";
+        private static Mutex mutex;
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr FindWindow(string lpClassName, string lpWindowName);
+
+        [DllImport("user32.dll")]
+        private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        private const int SwRestore = 9;
+
+        /// <summary>true = outra instância já está ativa (não é erro fatal).</summary>
+        internal static bool TryAcquire()
+        {
+            bool created;
+            mutex = new Mutex(true, MutexName, out created);
+            if (created) return false;
+            BootLog.Write("instancia existente (mutex {0})", MutexName);
+            return true;
+        }
+
+        internal static bool ActivateMainWindow()
+        {
+            var hwnd = FindWindow(null, MainWindowTitle);
+            if (hwnd == IntPtr.Zero) return false;
+            ShowWindow(hwnd, SwRestore);
+            SetForegroundWindow(hwnd);
+            return true;
+        }
+    }
+
     internal static class Program
     {
+        [DllImport("kernel32.dll")]
+        private static extern bool AllocConsole();
+
         [STAThread]
         private static void Main()
         {
-            ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new MainForm());
+            BootLog.Write("main inicio pid={0}", Process.GetCurrentProcess().Id);
+            if (string.Equals(Environment.GetEnvironmentVariable("R3PRINT_CONSOLE"), "1", StringComparison.Ordinal))
+                AllocConsole();
+
+            try
+            {
+                if (SingleInstance.TryAcquire())
+                {
+                    if (!SingleInstance.ActivateMainWindow())
+                    {
+                        MessageBox.Show(
+                            "O R3 Print Agent já está em execução.\n\nProcure o ícone perto do relógio ou encerre \"R3PrintAgent.exe\" no Gerenciador de tarefas.",
+                            "R3 Print Agent",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Information);
+                    }
+                    return;
+                }
+
+                ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
+                Application.EnableVisualStyles();
+                Application.SetCompatibleTextRenderingDefault(false);
+                Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e)
+                {
+                    BootLog.Write("ThreadException: {0}", e.Exception);
+                };
+                AppDomain.CurrentDomain.UnhandledException += delegate(object s, UnhandledExceptionEventArgs e)
+                {
+                    BootLog.Write("UnhandledException: {0}", e.ExceptionObject);
+                };
+
+                Application.Run(new MainForm());
+                BootLog.Write("RunMain ok (encerramento normal)");
+            }
+            catch (Exception ex)
+            {
+                BootLog.Write("panic: {0}", ex);
+                MessageBox.Show(
+                    "Erro interno ao iniciar.\n\n" + ex + "\n\nVeja startup.log em %LocalAppData%\\R3Tech\\PrintAgent",
+                    "R3 Print Agent",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
     }
 
@@ -44,7 +148,7 @@ namespace R3Tech.PrintAgent
 
     internal sealed class MainForm : Form
     {
-        private const string Version = "1.3.1";
+        private const string Version = "2.0.0";
         private readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = 12 * 1024 * 1024 };
         private readonly object configLock = new object();
         private readonly string configDir;
@@ -86,9 +190,18 @@ namespace R3Tech.PrintAgent
             config = LoadConfig();
 
             BuildUi();
-            LoadPrinters();
+            try
+            {
+                LoadPrinters();
+            }
+            catch (Exception ex)
+            {
+                BootLog.Write("LoadPrinters: {0}", ex.Message);
+                Log("Falha ao listar impressoras: " + ex.Message);
+            }
             txtServer.Text = string.IsNullOrWhiteSpace(config.ServerUrl) ? "https://gestao.r3tech.app.br/" : config.ServerUrl;
             UpdateStatus("Iniciando...");
+            BootLog.Write("MainForm construído v{0}", Version);
 
             tray = new NotifyIcon();
             tray.Icon = Icon ?? SystemIcons.Application;
@@ -904,20 +1017,38 @@ namespace R3Tech.PrintAgent
         private List<string> GetPrinters()
         {
             var result = new List<string>();
-            foreach (string p in PrinterSettings.InstalledPrinters) result.Add(p);
+            try
+            {
+                foreach (string p in PrinterSettings.InstalledPrinters)
+                {
+                    if (!string.IsNullOrWhiteSpace(p))
+                        result.Add(p);
+                }
+            }
+            catch (Exception ex)
+            {
+                BootLog.Write("GetPrinters: {0}", ex.Message);
+            }
             return result;
         }
 
         private bool PrinterExists(string name)
         {
-            foreach (string p in PrinterSettings.InstalledPrinters)
-                if (string.Equals(p, name, StringComparison.OrdinalIgnoreCase)) return true;
+            try
+            {
+                foreach (string p in PrinterSettings.InstalledPrinters)
+                    if (string.Equals(p, name, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            catch (Exception ex)
+            {
+                BootLog.Write("PrinterExists: {0}", ex.Message);
+            }
             return false;
         }
 
         private void LoadPrinters()
         {
-            var printers = GetPrinters();
+            var printers = GetPrinters() ?? new List<string>();
             if (lstPrinters == null) return;
             lstPrinters.Items.Clear();
             foreach (var p in printers) lstPrinters.Items.Add(p);

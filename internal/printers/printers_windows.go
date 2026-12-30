@@ -6,41 +6,37 @@ import (
 	"strings"
 	"unsafe"
 
+	"github.com/lxn/win"
 	"golang.org/x/sys/windows"
 )
 
 const (
-	PRINTER_ENUM_LOCAL = 0x00000002
-	enumPrintersLevel  = 4 // PRINTER_INFO_4 — só nome; evita stride errado de PRINTER_INFO_2
+	PRINTER_ENUM_LOCAL = win.PRINTER_ENUM_LOCAL
+	enumPrintersLevel  = 4
 )
 
-// PRINTER_INFO_4 layout (winspool) — usado só para listar nomes locais.
-type PRINTER_INFO_4 struct {
-	PPrinterName *uint16
-	PServerName  *uint16
-	Attributes   uint32
+func spoolerErr() error {
+	if e := win.GetLastError(); e != 0 {
+		return windows.Errno(e)
+	}
+	return windows.ERROR_GEN_FAILURE
 }
 
-var (
-	modWinspool     = windows.NewLazySystemDLL("winspool.drv")
-	procEnumPrintersW = modWinspool.NewProc("EnumPrintersW")
-)
-
 func List() ([]string, error) {
-	names := []string{}
+	names := make([]string, 0)
 	var needed, returned uint32
-	_, _, _ = procEnumPrintersW.Call(
-		uintptr(PRINTER_ENUM_LOCAL),
+	_ = win.EnumPrinters(
+		PRINTER_ENUM_LOCAL,
+		nil,
+		enumPrintersLevel,
+		nil,
 		0,
-		uintptr(enumPrintersLevel),
-		0,
-		0,
-		uintptr(unsafe.Pointer(&needed)),
-		uintptr(unsafe.Pointer(&returned)),
+		&needed,
+		&returned,
 	)
 	if list, handled, fail := listNamesWhenEnumNeedsNoBuffer(needed, returned); handled {
 		if fail {
-			return nil, windows.GetLastError()
+			return names, spoolerErr()
 		}
 		return list, nil
 	}
@@ -48,29 +44,36 @@ func List() ([]string, error) {
 		return names, nil
 	}
 	buf := make([]byte, needed)
-	r1, _, err := procEnumPrintersW.Call(
-		uintptr(PRINTER_ENUM_LOCAL),
-		0,
-		uintptr(enumPrintersLevel),
-		uintptr(unsafe.Pointer(&buf[0])),
-		uintptr(needed),
-		uintptr(unsafe.Pointer(&needed)),
-		uintptr(unsafe.Pointer(&returned)),
-	)
-	if r1 == 0 {
-		if err != nil && err != windows.ERROR_SUCCESS {
-			return nil, err
-		}
-		return nil, windows.GetLastError()
+	if !win.EnumPrinters(
+		PRINTER_ENUM_LOCAL,
+		nil,
+		enumPrintersLevel,
+		&buf[0],
+		needed,
+		&needed,
+		&returned,
+	) {
+		return names, spoolerErr()
 	}
-	elemSize := unsafe.Sizeof(PRINTER_INFO_4{})
+	elemSize := unsafe.Sizeof(win.PRINTER_INFO_4{})
 	for i := uint32(0); i < returned; i++ {
-		info := (*PRINTER_INFO_4)(unsafe.Pointer(uintptr(unsafe.Pointer(&buf[0])) + uintptr(i)*elemSize))
+		info := (*win.PRINTER_INFO_4)(unsafe.Pointer(uintptr(unsafe.Pointer(&buf[0])) + uintptr(i)*elemSize))
 		if info.PPrinterName != nil {
-			names = append(names, windows.UTF16PtrToString(info.PPrinterName))
+			if n := safeUTF16(info.PPrinterName); n != "" {
+				names = append(names, n)
+			}
 		}
 	}
 	return names, nil
+}
+
+func safeUTF16(p *uint16) (s string) {
+	defer func() {
+		if recover() != nil {
+			s = ""
+		}
+	}()
+	return win.UTF16PtrToString(p)
 }
 
 func Exists(name string) (bool, error) {

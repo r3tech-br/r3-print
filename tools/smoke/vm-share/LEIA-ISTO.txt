@@ -1,0 +1,20 @@
+=== JEITO FACIL ===
+
+NO FEDORA (quando mudar codigo):  ./tools/smoke/vm-facil.sh
+
+NO WINDOWS:
+
+  A) Win+R  cole e Enter:
+     \\host.lan\Data\CLIQUE-AQUI-ABRIR-AGENTE.bat
+
+  OU
+
+  B) Explorer Z: → F5 → arquivo pequeno (~67 KB):
+     R3PrintAgent-2.0-CSharp.exe  (duplo clique)
+     (NAO use R3PrintAgent.exe de 22 MB — e o Go antigo)
+
+Se a pasta Z: parecer velha (sem arquivos !!!-ATUALIZADO):
+  Win+R:  cmd
+  net use Z: /delete
+  net use Z: \\host.lan\Data
+  F5 de novo

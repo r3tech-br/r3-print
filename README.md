@@ -10,7 +10,7 @@ O ERP (**[r3-gestao-nouveau](https://github.com/r3tech-br/r3-gestao-nouveau)**) 
 | Item | Valor |
 | --- | --- |
 | Repositório | `r3tech-br/r3-print` |
-| Versão publicada | **1.3.7** (ver `internal/version/version.go`) |
+| Versão publicada | **2.0.0** (WinForms C# em `legacy/`; `internal/version/version.go` alinhado) |
 | Download | [Última release](https://github.com/r3tech-br/r3-print/releases/latest/download/R3PrintAgent.exe) |
 | Checkout neste PC | `/run/media/luan/Trabalho/r3-print` |
 
@@ -28,12 +28,13 @@ Perfil local: `%LOCALAPPDATA%\R3Tech\PrintAgent\config.json` (token de 256 bits;
 
 ## Build local
 
-**Windows** (recomendado para testar UI/impressão): Go 1.22+, `rsrc` (instalado pelo `build.ps1`).
+**Windows (release):** .NET SDK 8+, `legacy/R3PrintAgent.csproj`:
 
 ```powershell
-cd C:\caminho\r3-print
-.\build.ps1
+.\tools\build-windows-csharp.ps1
 ```
+
+Linux com SDK: `./tools/smoke/ci-build-csharp.sh`.
 
 **Linux (teste local):** worker + UI web; impressão via CUPS ou simulação:
 
@@ -57,9 +58,9 @@ Saída: `dist/r3printagent` (Linux) ou `dist/R3PrintAgent.exe` (Windows).
 
 Publicação **somente** por tag `v*`:
 
-1. Atualizar versão em `internal/version/version.go`.
+1. Versão em `legacy/R3PrintAgent.csproj` e `internal/version/version.go`.
 2. Changelog em `Desenvolvimento/ATUALIZACOES/<versão>.md`.
-3. Tag anotada `v1.3.7` → push → workflow **Build Release** (`build-release.yml`) publica `R3PrintAgent.exe`, `r3printagent` e `SHA256SUMS.txt`.
+3. Tag `v*` → workflow **Build Release** publica `R3PrintAgent.exe` (C#), `r3printagent` e `SHA256SUMS.txt`.
 
 Detalhe: `./tools/release/r3-release`, skill `r3-release`, `.cursor/rules/deploy-release.mdc` e `AGENTS.md`.
 

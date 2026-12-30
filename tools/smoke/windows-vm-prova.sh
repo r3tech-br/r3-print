@@ -29,8 +29,12 @@ fi
 echo "Baixando imagem (primeira vez ~1 GB) e depois ISO Windows dentro do container (~5 GB)…"
 podman pull "$IMAGE"
 
+mkdir -p "$SHARED"
+chmod 777 "$SHARED" 2>/dev/null || true
+
 if podman ps -a --format '{{.Names}}' | grep -qx "$NAME"; then
   echo "Container $NAME já existe — iniciando…"
+  echo "Share gravável (sem recriar VM): ./tools/smoke/windows-vm-samba-rw.sh"
   podman start "$NAME" >/dev/null || true
 else
   podman run -d \
@@ -44,8 +48,10 @@ else
     -e "CPU_CORES=${CPUS}" \
     -e "DISK_SIZE=64G" \
     -v "r3print-win-storage:/storage" \
-    -v "${SHARED}:/shared:ro,Z" \
+    -v "${SHARED}:/shared:rw,Z" \
     "$IMAGE"
+  sleep 5
+  "$ROOT/tools/smoke/windows-vm-samba-rw.sh" || true
 fi
 
 cat <<EOF
@@ -55,10 +61,13 @@ cat <<EOF
 
   1. Abra no navegador:  http://127.0.0.1:${PORT_WEB}
   2. Primeira vez: aguarde o instalador automático (pode levar 20–40 min).
-  3. No desktop Windows: abra Explorador → \\\\shared\\ ou unidade montada
-     e dê duplo clique em: R3PrintAgent.exe
+  3. No Windows: Explorer → barra de endereço → \\\\host\\Data  (NÃO confie só no ícone
+     "Shared" da área de trabalho — pode ser cópia antiga). F5 para atualizar.
+  4. Pasta no Fedora para copiar arquivos: ${SHARED}
 
-  Pasta compartilhada (somente leitura): ${SHARED}
+  Pasta compartilhada (leitura+gravação): ${SHARED}
+  Share gravável: \\\\host\\Data  — ajuste: ./tools/smoke/windows-vm-samba-rw.sh
+  NUNCA recriar a VM sem backup de data.img (ver windows-vm-share-rw.sh backup).
   RDP (opcional): 127.0.0.1:3389 usuário/senha que o container mostrar no log.
 
   Parar:  podman stop ${NAME}

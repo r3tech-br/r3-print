@@ -5,6 +5,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"runtime/debug"
 
 	"github.com/r3tech-br/r3-print/internal/startup"
 )
@@ -17,6 +18,7 @@ func main() {
 	defer func() {
 		if r := recover(); r != nil {
 			startup.BootLog("panic: %v", r)
+			startup.BootLog("panic stack:\n%s", debug.Stack())
 			ShowStartupError(fmt.Sprintf("Erro interno ao iniciar.\n\n%v\n\nVeja startup.log em %%LocalAppData%%\\R3Tech\\PrintAgent", r))
 			os.Exit(2)
 		}

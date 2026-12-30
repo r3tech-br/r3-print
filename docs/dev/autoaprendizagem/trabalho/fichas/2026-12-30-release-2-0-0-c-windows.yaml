@@ -1,0 +1,40 @@
+id: 2026-12-30-release-2-0-0-c-windows
+titulo: "Release 2.0.0 C# Windows"
+status: em_andamento
+
+iniciado_em: "2026-12-30T17:14:01-0300"
+terminado_em: null
+
+contexto:
+  demanda_id: ""
+  workflow_id: ""
+  branch: main
+  sessao_ref: null
+
+agente:
+  tipo: cursor
+  onda: null
+  responsavel: null
+
+escopo:
+  modulos:
+    - release
+  arquivos: []
+  tags: []
+
+eventos:
+  - em: "2026-12-30T17:14:01-0300"
+    nota: Registro aberto via registro_trabalho.py
+
+resultado:
+  resumo: null
+  validacao: pendente
+  commits: []
+  pr: null
+  prova: []
+
+relacionado:
+  supersede: null
+  superseded_by: null
+  licoes: []
+  demanda_url: null

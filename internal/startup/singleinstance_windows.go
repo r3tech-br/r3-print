@@ -3,6 +3,7 @@
 package startup
 
 import (
+	"errors"
 	"syscall"
 
 	"github.com/lxn/win"
@@ -22,13 +23,21 @@ func AcquireSingleInstance() (alreadyRunning bool, err error) {
 		return false, err
 	}
 	h, err := windows.CreateMutex(nil, true, name)
+	// Go devolve err=ERROR_ALREADY_EXISTS quando outra instância já criou o mutex (não é falha).
+	if errors.Is(err, windows.ERROR_ALREADY_EXISTS) {
+		BootLog("outra instância já em execução (mutex existe)")
+		if h != 0 {
+			_ = windows.CloseHandle(h)
+		}
+		return true, nil
+	}
 	if err != nil {
 		BootLog("CreateMutex erro: %v", err)
 		return false, err
 	}
 	if windows.GetLastError() == windows.ERROR_ALREADY_EXISTS {
 		BootLog("outra instância já em execução")
-		windows.CloseHandle(h)
+		_ = windows.CloseHandle(h)
 		return true, nil
 	}
 	instanceMutex = h

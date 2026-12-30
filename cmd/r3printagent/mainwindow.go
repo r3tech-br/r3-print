@@ -206,7 +206,7 @@ func RunMain() error {
 		if reason != walk.CloseReasonUser {
 			return
 		}
-		if mw.ni == nil {
+		if mw.ni == nil || os.Getenv("R3PRINT_TRAY") != "1" {
 			mw.ag.Stop()
 			return
 		}
@@ -219,13 +219,27 @@ func RunMain() error {
 		_ = startup.RegisterRunKey()
 	}
 
-	mw.setStatus("Iniciando...")
-	mw.win.Synchronize(func() {
-		mw.loadPrintersUI()
-		mw.setupTrayIcon(icon)
-		startup.BootLog("tray configurado ni=%v", mw.ni != nil)
-		go mw.ag.Run()
-	})
+	// Impressoras e worker só após o message loop (evita panic em walk.Enum/sync na subida).
+	go func() {
+		time.Sleep(400 * time.Millisecond)
+		mw.loadPrinters()
+	}()
+	go mw.ag.Run()
+
+	// Tray: walk.NewNotifyIcon pode panic no wndproc (USERDATA ainda nil). Só com opt-in.
+	if os.Getenv("R3PRINT_TRAY") == "1" {
+		go func() {
+			time.Sleep(800 * time.Millisecond)
+			mw.win.Synchronize(func() { mw.setupTrayIcon(icon) })
+			startup.BootLog("tray configurado ni=%v", mw.ni != nil)
+		}()
+	} else {
+		startup.BootLog("tray omitido (defina R3PRINT_TRAY=1 para bandeja)")
+		go func() {
+			time.Sleep(300 * time.Millisecond)
+			mw.appendLog("Bandeja do sistema desativada nesta versão — mantenha a janela aberta ou use Fechar para sair.")
+		}()
+	}
 
 	mw.win.Run()
 	return nil
@@ -369,18 +383,6 @@ func (mw *AppWindow) loadPrinters() {
 			mw.applyPrintersList(list, err)
 		})
 	}()
-}
-
-// loadPrintersUI enumera impressoras na goroutine da UI (já dentro de Synchronize).
-func (mw *AppWindow) loadPrintersUI() {
-	defer func() {
-		if r := recover(); r != nil {
-			startup.BootLog("loadPrinters panic: %v", r)
-			mw.appendLog("Falha ao listar impressoras (erro interno).")
-		}
-	}()
-	list, err := printers.List()
-	mw.applyPrintersList(list, err)
 }
 
 func (mw *AppWindow) applyPrintersList(list []string, err error) {
