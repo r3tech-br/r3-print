@@ -215,22 +215,30 @@ func RunMain() error {
 		_ = mw.ni.ShowInfo("R3 Print Agent", "O agente continua executando perto do relógio.")
 	})
 
-	mw.setupTrayIcon(icon)
-	startup.BootLog("tray configurado ni=%v", mw.ni != nil)
-
 	if strings.TrimSpace(cfg.Token) != "" {
 		_ = startup.RegisterRunKey()
 	}
 
-	mw.loadPrinters()
 	mw.setStatus("Iniciando...")
-	go mw.ag.Run()
+	mw.win.Synchronize(func() {
+		mw.loadPrintersUI()
+		mw.setupTrayIcon(icon)
+		startup.BootLog("tray configurado ni=%v", mw.ni != nil)
+		go mw.ag.Run()
+	})
 
 	mw.win.Run()
 	return nil
 }
 
 func (mw *AppWindow) setupTrayIcon(icon *walk.Icon) {
+	defer func() {
+		if r := recover(); r != nil {
+			startup.BootLog("tray panic: %v", r)
+			mw.ni = nil
+			mw.appendLog("Bandeja do sistema indisponível (falha interna). A janela permanece aberta.")
+		}
+	}()
 	ni, err := walk.NewNotifyIcon(mw.win)
 	if err != nil {
 		mw.appendLog("Bandeja do sistema indisponível: " + err.Error() + " — a janela permanece aberta; use Sair no menu para encerrar.")
@@ -355,17 +363,40 @@ func (mw *AppWindow) setPrinterCount(n int) {
 }
 
 func (mw *AppWindow) loadPrinters() {
+	go func() {
+		list, err := printers.List()
+		mw.win.Synchronize(func() {
+			mw.applyPrintersList(list, err)
+		})
+	}()
+}
+
+// loadPrintersUI enumera impressoras na goroutine da UI (já dentro de Synchronize).
+func (mw *AppWindow) loadPrintersUI() {
+	defer func() {
+		if r := recover(); r != nil {
+			startup.BootLog("loadPrinters panic: %v", r)
+			mw.appendLog("Falha ao listar impressoras (erro interno).")
+		}
+	}()
 	list, err := printers.List()
+	mw.applyPrintersList(list, err)
+}
+
+func (mw *AppWindow) applyPrintersList(list []string, err error) {
 	if err != nil {
 		mw.appendLog("Falha ao listar impressoras: " + err.Error())
 		return
 	}
-	mw.win.Synchronize(func() {
-		if mw.lstPrinters != nil {
-			mw.lstPrinters.SetModel(list)
-		}
-		mw.setPrinterCount(len(list))
-	})
+	if list == nil {
+		list = []string{}
+	}
+	if mw.lstPrinters != nil {
+		_ = mw.lstPrinters.SetModel(list)
+	}
+	if mw.lblPrinter != nil {
+		mw.lblPrinter.SetText(fmt.Sprintf("%d impressora(s) detectada(s)", len(list)))
+	}
 	mw.appendLog(fmt.Sprintf("Impressoras detectadas: %d", len(list)))
 }
 

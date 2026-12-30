@@ -22,6 +22,14 @@ Wine **não** serve para UI `walk` (panic). Esta VM é a prova local do `.exe`.
 
 Saída: `artifacts/ci-parity/R3PrintAgent.exe` (mesmo `rsrc` + `go build` do `build-release.yml`).
 
+## Obrigatório antes de mandar exe (abertura)
+
+```bash
+./tools/smoke/verify-abre.sh
+```
+
+`go test` (caso `EnumPrinters` needed=0) + build CI + **12s** com Proton do Heronite, falha se `index out of range` / panic.
+
 ## Prova completa nesta máquina
 
 ```bash

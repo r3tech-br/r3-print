@@ -11,43 +11,28 @@ import (
 
 const (
 	PRINTER_ENUM_LOCAL = 0x00000002
+	enumPrintersLevel  = 4 // PRINTER_INFO_4 — só nome; evita stride errado de PRINTER_INFO_2
 )
 
-type PRINTER_INFO_2 struct {
-	ServerName         *uint16
-	PrinterName        *uint16
-	ShareName          *uint16
-	PortName           *uint16
-	DriverName         *uint16
-	Comment            *uint16
-	Location           *uint16
-	DevMode            uintptr
-	SepFile            *uint16
-	PrintProcessor     *uint16
-	Datatype           *uint16
-	Parameters         *uint16
-	SecurityDescriptor uintptr
-	Attributes         uint32
-	Priority           uint32
-	DefaultPriority    uint32
-	StartTime          uint32
-	UntilTime          uint32
-	Status             uint32
-	Cjobs              uint32
-	AveragePPM         uint32
+// PRINTER_INFO_4 layout (winspool) — usado só para listar nomes locais.
+type PRINTER_INFO_4 struct {
+	PPrinterName *uint16
+	PServerName  *uint16
+	Attributes   uint32
 }
 
 var (
-	modWinspool              = windows.NewLazySystemDLL("winspool.drv")
-	procEnumPrintersW          = modWinspool.NewProc("EnumPrintersW")
+	modWinspool     = windows.NewLazySystemDLL("winspool.drv")
+	procEnumPrintersW = modWinspool.NewProc("EnumPrintersW")
 )
 
 func List() ([]string, error) {
+	names := []string{}
 	var needed, returned uint32
-	r1, _, _ := procEnumPrintersW.Call(
+	_, _, _ = procEnumPrintersW.Call(
 		uintptr(PRINTER_ENUM_LOCAL),
 		0,
-		2,
+		uintptr(enumPrintersLevel),
 		0,
 		0,
 		uintptr(unsafe.Pointer(&needed)),
@@ -59,11 +44,14 @@ func List() ([]string, error) {
 		}
 		return list, nil
 	}
+	if needed == 0 {
+		return names, nil
+	}
 	buf := make([]byte, needed)
 	r1, _, err := procEnumPrintersW.Call(
 		uintptr(PRINTER_ENUM_LOCAL),
 		0,
-		2,
+		uintptr(enumPrintersLevel),
 		uintptr(unsafe.Pointer(&buf[0])),
 		uintptr(needed),
 		uintptr(unsafe.Pointer(&needed)),
@@ -75,12 +63,11 @@ func List() ([]string, error) {
 		}
 		return nil, windows.GetLastError()
 	}
-	var names []string
-	elemSize := unsafe.Sizeof(PRINTER_INFO_2{})
+	elemSize := unsafe.Sizeof(PRINTER_INFO_4{})
 	for i := uint32(0); i < returned; i++ {
-		info := (*PRINTER_INFO_2)(unsafe.Pointer(uintptr(unsafe.Pointer(&buf[0])) + uintptr(i)*elemSize))
-		if info.PrinterName != nil {
-			names = append(names, windows.UTF16PtrToString(info.PrinterName))
+		info := (*PRINTER_INFO_4)(unsafe.Pointer(uintptr(unsafe.Pointer(&buf[0])) + uintptr(i)*elemSize))
+		if info.PPrinterName != nil {
+			names = append(names, windows.UTF16PtrToString(info.PPrinterName))
 		}
 	}
 	return names, nil
