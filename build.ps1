@@ -19,7 +19,17 @@ New-Item -ItemType Directory -Force -Path $dist | Out-Null
 
 $windowsMetadata = $env:R3_PRINT_WINDOWS_WINMD
 if (-not $windowsMetadata -or -not (Test-Path $windowsMetadata)) {
-    $windowsMetadata = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\8.1\References\CommonConfiguration\Neutral\Annotated\Windows.winmd'
+    $kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits'
+    $windowsMetadata = $null
+    if (Test-Path $kits) {
+        $windowsMetadata = Get-ChildItem $kits -Recurse -Filter Windows.winmd -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match 'UnionMetadata|Annotated' } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1 -ExpandProperty FullName
+    }
+    if (-not $windowsMetadata) {
+        $windowsMetadata = Join-Path $kits '8.1\References\CommonConfiguration\Neutral\Annotated\Windows.winmd'
+    }
 }
 $runtimeFacade = Get-ChildItem (Join-Path $env:WINDIR 'Microsoft.NET\assembly\GAC_MSIL\System.Runtime') -Recurse -Filter System.Runtime.dll |
     Select-Object -First 1 -ExpandProperty FullName

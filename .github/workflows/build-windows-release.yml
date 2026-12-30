@@ -42,19 +42,22 @@ jobs:
         id: winmd
         shell: pwsh
         run: |
-          $candidates = @(
-            "${env:ProgramFiles(x86)}\Windows Kits\8.1\References\CommonConfiguration\Neutral\Annotated\Windows.winmd",
-            "${env:ProgramFiles(x86)}\Windows Kits\10\UnionMetadata\10.0.19041.0\Windows.winmd",
-            "${env:ProgramFiles(x86)}\Windows Kits\10\UnionMetadata\10.0.22621.0\Windows.winmd"
-          )
-          foreach ($path in $candidates) {
+          $kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits'
+          $found = @()
+          if (Test-Path $kits) {
+            $found = @(Get-ChildItem $kits -Recurse -Filter Windows.winmd -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -match 'UnionMetadata|Annotated' } |
+              Sort-Object FullName -Descending |
+              Select-Object -ExpandProperty FullName)
+          }
+          foreach ($path in $found) {
             if (Test-Path $path) {
               "path=$path" >> $env:GITHUB_OUTPUT
               Write-Host "Windows.winmd: $path"
               exit 0
             }
           }
-          throw "Windows.winmd não encontrado. Instale Windows SDK no runner ou ajuste build.ps1."
+          throw "Windows.winmd não encontrado sob $kits"
 
       - name: Build with build.ps1
         shell: pwsh

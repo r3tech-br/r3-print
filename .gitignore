@@ -8,6 +8,10 @@
 *.exe
 !artifacts/**/*.exe
 
+# Python (registro-trabalho)
+__pycache__/
+*.pyc
+
 # OS / IDE
 .DS_Store
 Thumbs.db
