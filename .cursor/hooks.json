@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "./hooks/mem-local-session.py",
+        "timeout": 5
+      }
+    ]
+  }
+}

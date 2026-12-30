@@ -1,0 +1,40 @@
+id: 2026-12-30-pacote-metricas-site-api-publica
+titulo: Pacote métricas site + API pública
+status: concluido
+
+iniciado_em: "2026-12-30T14:46:56-0300"
+terminado_em: "2026-12-30T14:48:58-0300"
+
+contexto:
+  demanda_id: ""
+  workflow_id: ""
+  branch: main
+  sessao_ref: null
+
+agente:
+  tipo: cursor
+  onda: null
+  responsavel: null
+
+escopo:
+  modulos:
+    - analytics
+  arquivos: []
+  tags: []
+
+eventos:
+  - em: "2026-12-30T14:46:56-0300"
+    nota: Registro aberto via registro_trabalho.py
+
+resultado:
+  resumo: "Métricas first-party: JS r3-metrics, collect/query API SQLite, docs analytics"
+  validacao: ok
+  commits: []
+  pr: null
+  prova: []
+
+relacionado:
+  supersede: null
+  superseded_by: null
+  licoes: []
+  demanda_url: null

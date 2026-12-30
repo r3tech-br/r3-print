@@ -1,0 +1,14 @@
+---
+description: Memória persistente mem-local — quando buscar e quando salvar memórias neste repositório.
+alwaysApply: true
+---
+
+# Memória persistente (mem-local)
+
+Neste repositório, usar **`project_id="r3-print"`** nas chamadas `project`-scoped (`search_memories`, `save_memory`, `query_collection`).
+
+- **Buscar:** no início da tarefa (`memory_type=proibicao` + query do tema) e ao mudar de escopo ou encontrar contradição.
+- **Salvar:** decisões, preferências, correções e proibições duráveis (`memory_type` válido: `decisao`, `preferencia`, `correcao`, `proibicao`, `fato`, `procedimento`; `tags` como lista de strings).
+- **Proibido:** gravar segredos, tokens, senhas, cookies, dumps ou logs brutos; enviar `user_id` ou `importance`.
+
+Referência completa: [docs/agents/mem-local.md](../../docs/agents/mem-local.md).

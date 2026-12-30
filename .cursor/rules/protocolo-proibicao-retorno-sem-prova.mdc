@@ -1,0 +1,10 @@
+---
+description: Proibição imutável — nunca encerrar tarefa de código sem prova executável neste turno
+alwaysApply: true
+---
+
+# Retorno sem prova (proibido)
+
+**Nunca** afirmar pronto após alterar `public/` sem prova neste turno (`php -l`, composer em `public/` se couber, smoke em `http://127.0.0.1:8765` / browser quando aplicável).
+
+Corpo: [docs/agents/protocols/prova-local.md](../../docs/agents/protocols/prova-local.md) e skills `r3-prova-local-profunda` → `r3-validar`.

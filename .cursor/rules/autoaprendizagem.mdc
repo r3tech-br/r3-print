@@ -1,0 +1,11 @@
+---
+description: Autoaprendizagem — consultar sistemas de informação e capturar correções, fatos e autocorreções para reduzir erro entre sessões.
+alwaysApply: true
+---
+
+# Autoaprendizagem
+
+1. **Início de tarefa:** consultar `mem-local` (`memory_type=proibicao` e tema; `project_id=r3-print`), `docs/agents/mapa-contexto-harness.md` e os protocolos aplicáveis.
+2. **Durante a tarefa:** detectar correções do proprietário, fatos reutilizáveis e autocorreções; gravar via `save_memory` (sem segredos) ou rascunho em `docs/dev/autoaprendizagem/licoes/`.
+3. **Corpo e destinos:** `docs/agents/protocols/auto-desenvolvimento.md`, hub `docs/agents/autoaprendizagem/` e skill `r3-auto-desenvolvimento`.
+4. **Conflito:** texto versionado no Git prevalece sobre `mem-local`.

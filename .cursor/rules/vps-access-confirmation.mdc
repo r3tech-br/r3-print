@@ -1,0 +1,29 @@
+---
+description: Confirmação obrigatória antes de acessar ou alterar a VPS
+alwaysApply: true
+---
+
+# Acesso à VPS (179.199.137.215)
+
+## Antes de qualquer SSH
+
+1. **Pergunte ao usuário** se pode acessar a VPS nesta tarefa — mesmo para comandos só de leitura (`ls`, `docker ps`, logs, `cat`).
+2. Se o acesso for necessário e o usuário **não** autorizou explicitamente na mensagem atual, **pare** e solicite autorização antes de conectar.
+3. Credenciais: `ssh root@179.199.137.215`; senha em **`.ssh.env`** na raiz do projeto (não versionado). O arquivo contém **apenas a senha**, diretamente, em uma linha — **não** é formato `CHAVE=valor`. Use o conteúdo (trim de espaços/newline) só **depois** da autorização do usuário. **Nunca** exiba, cite ou grave a senha em chat, commits, logs ou documentação.
+4. Demandas na VPS: projeto em `/root/r3-print`, Compose `compose.prod.yml`, proxy `https://r3tech.app.br`, bind local do host `8093`.
+5. Para testar SSH ou automatizar no host, se faltar ferramenta (ex.: `sshpass`), **não** instale com sudo: avise o usuário e envie o comando para ele rodar.
+
+## Ações que alteram a VPS
+
+Para qualquer operação que **mude** estado na VPS (exemplos: `rm`, `mv`, deploy, `docker compose up/down`, editar arquivos, migrations em PROD remoto, restart de serviços, restore, `./install.sh` na VPS):
+
+1. Descreva **o que** será executado (comandos ou efeito).
+2. Peça **confirmação explícita** do usuário imediatamente antes de executar.
+3. Não encadeie várias alterações sem confirmar cada lote relevante.
+
+## Leitura vs escrita
+
+- **Leitura:** autorização do usuário para acessar a VPS (passo acima).
+- **Escrita / mudança:** autorização + confirmação explícita do plano de ação.
+
+Se o usuário negar acesso, ofereça alternativas locais ou documentação, sem tentar SSH.

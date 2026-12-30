@@ -1,0 +1,9 @@
+---
+description: Pré-voo mem-local + AGENTS + mapa antes da primeira ação no R3 Print
+alwaysApply: true
+---
+
+# Contexto operacional obrigatório
+
+Seguir [contexto-operacional-agentes.md](../../docs/agents/protocols/contexto-operacional-agentes.md)
+antes da primeira ação. `project_id` mem-local: **r3-print**.

@@ -1,0 +1,30 @@
+---
+description: Registro de trabalho obrigatório para agente principal — abrir antes do patch, encerrar antes de "pronto"
+alwaysApply: true
+---
+
+# Registro de trabalho (obrigatório)
+
+Corpo: [registro-trabalho-agente.md](../../docs/agents/protocols/registro-trabalho-agente.md).
+
+## Faça
+
+1. **Antes do primeiro patch** em tarefa não trivial (`public/`, `tools/deploy/`, harness com escopo real):
+   harness com escopo real):  
+   `./tools/registro-trabalho/r3-trabalho abrir --titulo "…" --modulo …`  
+   ou `retomar` se o índice já tiver ficha compatível.
+2. **Antes de "pronto" / PR**:  
+   `./tools/registro-trabalho/r3-trabalho encerrar --resumo "…"`.
+3. Só envie **título**, **módulo**, **notas de marco** e **resumo** — o comando
+   cuida de timestamp, id, branch, índice e mem-local.
+
+## Dispensa
+
+Pergunta só leitura; uma linha pedida; só docs/harness trivial sem critério de
+produto.
+
+## Proibido
+
+- Codificar tarefa não trivial sem `abrir`/`retomar`.
+- Fechar sem `encerrar` deixando `em_andamento` fantasma.
+- `save_memory` no lugar da ficha para trabalho em `app/`.

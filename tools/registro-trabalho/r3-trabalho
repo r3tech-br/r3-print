@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Atalho para registro de trabalho dos agentes (ficha Git + mem-local).
+set -euo pipefail
+HERE="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd -P "$HERE/../.." && pwd)"
+exec python3 "$HERE/registro_trabalho.py" "$@"

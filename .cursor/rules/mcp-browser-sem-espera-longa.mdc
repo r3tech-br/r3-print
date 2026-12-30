@@ -1,0 +1,10 @@
+---
+description: Ao usar browser automatizado, proibir esperas longas (Await/sleep 30s); preferir snapshot e waits curtos.
+alwaysApply: true
+---
+
+# Browser — sem esperas longas
+
+- **Nunca** usar espera longa fixa (ex.: `sleep` ou `wait` de 30s) por hábito.
+- Preferir `snapshot` / verificação rápida de elemento visível, checando console e requests HTTP.
+- Testar apenas no endereço local configurado (`http://127.0.0.1:8765`).

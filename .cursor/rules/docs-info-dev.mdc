@@ -1,0 +1,12 @@
+---
+description: Onde guardar material pesquisado (docs/info/) e implementação (docs/dev/); leitura e manutenção.
+alwaysApply: true
+---
+
+# Pastas de documentação
+
+- **`docs/info/<tema>/`** — material **externo** (norma, especificação de API externa, guia). Ler antes de pesquisar na web; atualizar `README.md` do tema ao adicionar arquivo.
+- **`docs/dev/<módulo>/`** — o que **este repositório** implementou ou documentou sobre o produto e lições.
+- **`docs/adr/`** — decisões arquiteturais relevantes.
+
+Corpo completo: [docs/agents/docs-info.md](../../docs/agents/docs-info.md).

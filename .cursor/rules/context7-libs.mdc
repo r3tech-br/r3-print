@@ -1,0 +1,8 @@
+---
+description: Uso do Context7 para documentação atualizada das bibliotecas usadas no R3 Print
+alwaysApply: true
+---
+
+# Docs no Context7
+
+Quando precisar de documentação oficial atualizada de biblioteca pública (CodeIgniter 4, Bootstrap 5, PHPUnit, Lucide), usar o MCP Context7 (`resolve-library-id` → `query-docs`) se disponível, antes de assumir assinatura ou opção de configuração de memória.

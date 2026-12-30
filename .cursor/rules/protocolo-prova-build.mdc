@@ -1,0 +1,12 @@
+---
+description: Prova obrigatória de build e integração HTTP antes de fechar mudanças no R3 Print
+alwaysApply: true
+---
+
+# Prova build (R3 Print)
+
+Corpo: [prova-build.md](../../docs/agents/protocols/prova-build.md).
+
+Mudança em `R3PrintAgent.cs`, `build.ps1` ou workflow exige build Windows **neste turno** (local ou CI) e, se o contrato HTTP mudar, smoke na HML Gestão `8088`.
+
+Proibido afirmar pronto só com leitura de código.

@@ -1,0 +1,8 @@
+---
+description: Economia de contexto no Agent sem sacrificar prova local, diagnóstico nem bloqueios de VPS/produção
+alwaysApply: false
+---
+
+# Economia de contexto
+
+Ler e seguir `docs/agents/protocols/economia-contexto.md`. Usar subagente de pesquisa/exploração para buscas amplas, ler trechos por `rg` + `StartLine`/`EndLine` e sugerir novo chat em mudanças de assunto ou a partir da 2ª onda de workflow.

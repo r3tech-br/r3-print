@@ -1,0 +1,9 @@
+---
+description: Workflow multi-agente automático — quando o agente deve montar um workflow e pedir autorização antes de disparar.
+alwaysApply: true
+---
+
+# Workflow em tarefa grande
+
+- Tarefa pequena ou isolada: executar diretamente com `r3-desenvolver`.
+- Tarefa grande (múltiplos módulos independentes, várias frentes paralelas ou risco de conflito de escrita no mesmo arquivo): montar o contrato em `docs/workflows/<nn>-<nome>/` (skill `r3-multi-agentes`) e **aguardar autorização explícita do proprietário** antes de disparar as ondas.

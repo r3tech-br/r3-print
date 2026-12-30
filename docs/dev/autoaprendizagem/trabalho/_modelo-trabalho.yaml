@@ -1,0 +1,40 @@
+# Modelo — copiar para fichas/<id>.yaml
+id: YYYY-MM-DD-slug-curto
+titulo: "" # uma linha, imperativa ou descritiva
+status: planejado # planejado | em_andamento | pausado | concluido | cancelado | superseded
+
+iniciado_em: "" # ISO-8601, ex. 2026-11-30T09:00:00-03:00
+terminado_em: null # null ou ISO-8601
+
+contexto:
+  demanda_id: null
+  workflow_id: null
+  branch: null
+  sessao_ref: null # opcional: id de chat ou workflow, sem segredo
+
+agente:
+  tipo: cursor # cursor | workflow | subagente
+  onda: null
+  responsavel: null # ex. nome do subagente
+
+escopo:
+  modulos: []
+  arquivos: [] # caminhos repo, sem writable/segredos
+  tags: [] # livre: canal, empresa, sintoma
+
+eventos:
+  # - em: "2026-11-30T09:05:00-03:00"
+  #   nota: "Registro aberto; consulta INDICE e collection."
+
+resultado:
+  resumo: null # obrigatório ao concluir ou cancelar
+  validacao: pendente # pendente | ok | falhou | nao_aplicavel
+  commits: [] # hashes curtos ou mensagens, sem segredo
+  pr: null
+  prova: [] # comando, rota HML, teste — sem credencial
+
+relacionado:
+  supersede: null # id de ficha antiga que esta substitui
+  superseded_by: null
+  licoes: [] # paths em docs/dev/autoaprendizagem/licoes/ se houver
+  demanda_url: null

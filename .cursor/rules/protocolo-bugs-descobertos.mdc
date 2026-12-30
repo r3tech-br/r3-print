@@ -1,0 +1,13 @@
+---
+description: Bug encontrado no meio da tarefa — corrigir se relacionado ao escopo atual ou relatar se não for
+alwaysApply: true
+---
+
+# Bugs descobertos na investigação
+
+Ao encontrar um segundo problema durante investigação ou patch:
+
+- **Relacionado** (mesmo arquivo/serviço/tela/fluxo HTTP ou causa raiz compartilhada): corrigir no mesmo esforço e provar.
+- **Não relacionado** (outro módulo ou escopo): **não** corrigir sem OK do proprietário e **não** ignorar — relatar no retorno na seção **Bugs encontrados (fora do escopo)**.
+
+Corpo: [docs/agents/protocols/bugs-descobertos.md](../../docs/agents/protocols/bugs-descobertos.md).

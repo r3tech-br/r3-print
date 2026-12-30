@@ -1,0 +1,8 @@
+---
+description: Antes de criar ou alterar arquivo em public/, aplicar os protocolos em docs/agents/protocols
+alwaysApply: true
+---
+
+# Protocolos de código
+
+Antes de criar ou alterar arquivo em `public/`, consultar [docs/agents/protocols/README.md](../../docs/agents/protocols/README.md) e seguir cada protocolo cujo gatilho coincida com a tarefa.

@@ -1,0 +1,20 @@
+# Build local
+/dist/
+/artifacts/
+*.user
+*.suo
+
+# Binários (publicação só via GitHub Releases / CI)
+*.exe
+!artifacts/**/*.exe
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Segredos locais (se existirem)
+AGENTS.LUAN.md
+.env
+.env.*
