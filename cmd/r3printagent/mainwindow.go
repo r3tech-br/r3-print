@@ -40,11 +40,13 @@ type AppWindow struct {
 }
 
 func RunMain() error {
+	startup.BootLog("RunMain")
 	already, err := startup.AcquireSingleInstance()
 	if err != nil {
 		return fmt.Errorf("não foi possível garantir instância única: %w", err)
 	}
 	if already {
+		startup.BootLog("instancia existente — ativar janela")
 		if !startup.ActivateExistingMainWindow() {
 			ShowStartupInfo("O R3 Print Agent já está em execução.\n\nProcure o ícone perto do relógio do Windows ou encerre \"R3PrintAgent.exe\" no Gerenciador de tarefas para abrir outra cópia.")
 		}
@@ -193,8 +195,12 @@ func RunMain() error {
 	}.Create()
 
 	if err != nil {
+		startup.BootLog("MainWindow.Create erro: %v", err)
 		return err
 	}
+	startup.BootLog("MainWindow.Create ok")
+	mw.win.Show()
+	_ = mw.win.SetFocus()
 
 	mw.win.Closing().Attach(func(canceled *bool, reason walk.CloseReason) {
 		if reason != walk.CloseReasonUser {
@@ -210,6 +216,7 @@ func RunMain() error {
 	})
 
 	mw.setupTrayIcon(icon)
+	startup.BootLog("tray configurado ni=%v", mw.ni != nil)
 
 	if strings.TrimSpace(cfg.Token) != "" {
 		_ = startup.RegisterRunKey()
@@ -355,8 +362,6 @@ func (mw *AppWindow) loadPrinters() {
 	}
 	mw.win.Synchronize(func() {
 		if mw.lstPrinters != nil {
-			model := mw.lstPrinters.Model().([]string)
-			_ = model
 			mw.lstPrinters.SetModel(list)
 		}
 		mw.setPrinterCount(len(list))

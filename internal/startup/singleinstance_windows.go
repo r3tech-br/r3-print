@@ -9,7 +9,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-const singleInstanceMutexName = `Global\R3Tech.R3PrintAgent.SingleInstance`
+const singleInstanceMutexName = `Local\R3Tech.R3PrintAgent.SingleInstance`
 
 const mainWindowTitle = "R3 Gestão Print Agent"
 
@@ -23,9 +23,11 @@ func AcquireSingleInstance() (alreadyRunning bool, err error) {
 	}
 	h, err := windows.CreateMutex(nil, true, name)
 	if err != nil {
+		BootLog("CreateMutex erro: %v", err)
 		return false, err
 	}
 	if windows.GetLastError() == windows.ERROR_ALREADY_EXISTS {
+		BootLog("outra instância já em execução")
 		windows.CloseHandle(h)
 		return true, nil
 	}

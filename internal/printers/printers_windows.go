@@ -53,8 +53,11 @@ func List() ([]string, error) {
 		uintptr(unsafe.Pointer(&needed)),
 		uintptr(unsafe.Pointer(&returned)),
 	)
-	if r1 == 0 && needed == 0 {
-		return nil, windows.GetLastError()
+	if list, handled, fail := listNamesWhenEnumNeedsNoBuffer(needed, returned); handled {
+		if fail {
+			return nil, windows.GetLastError()
+		}
+		return list, nil
 	}
 	buf := make([]byte, needed)
 	r1, _, err := procEnumPrintersW.Call(

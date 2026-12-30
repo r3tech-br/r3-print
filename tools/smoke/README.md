@@ -1,4 +1,18 @@
-# Smoke local (Linux) + Windows real no CI
+# Smoke no seu PC (Linux)
+
+## Windows real aqui (recomendado — não use Wine para o `.exe`)
+
+KVM + Podman baixa e instala Windows; você testa o **mesmo `R3PrintAgent.exe` do CI** no navegador:
+
+```bash
+./tools/smoke/windows-vm-prova.sh
+```
+
+Abra **http://127.0.0.1:8006** → desktop Windows → execute `R3PrintAgent.exe` em `/shared`.
+
+Downloads (1ª vez): imagem Podman ~230 MB + Windows dentro do VM ~5 GB (automático no container).
+
+Wine **não** serve para UI `walk` (panic). Esta VM é a prova local do `.exe`.
 
 ## Build idêntico ao GitHub Actions
 
